@@ -1,7 +1,7 @@
 const jsPsych = initJsPsych({
     on_finish: function () {
         // Display the recorded trials so you can inspect the bisection steps.
-        jsPsych.data.displayData('json');
+        jsPsych.data.get().localSave('csv', 'mydata.csv') // JUST FOR TESTING!!!!
     }
 });
 
