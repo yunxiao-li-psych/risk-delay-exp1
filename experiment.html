@@ -6,8 +6,18 @@
     <title>Risk–delay Trade-off</title>
     <script src='jspsych/jspsych.js'></script>
     <script src="jspsych/plugin-html-button-response.js"></script>
+    <script src="jspsych/plugin-html-keyboard-response.js"></script>
     <link href="jspsych/jspsych.css" rel="stylesheet" type="text/css" />
     <style>
+        .fixation-cross {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            line-height: 1;
+        }
+
         .choice-options {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -26,14 +26,25 @@ const instructions = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
         <h2>Risk–delay bisection demo</h2>
-        <p>Choose between a chance of gaining £${amount} now
-        (otherwise £0) or gaining £${amount} for certain in several months.</p>
-        <p>Click an option to select it. Your selected option will turn light green.</p>
-        <p>You can change your selection before clicking Submit at the bottom right.</p>
-        <p>The payment options may switch sides on each choice.</p>
-        <p>Click Begin when you are ready.</p>
+        <div style="text-align: left;">
+            <p>Choose between a chance of gaining £${amount} now
+            (otherwise £0) or gaining £${amount} for certain in several months.</p>
+            <p>Click an option to select it. Your selected option will turn light green.</p>
+            <p>You can change your selection before clicking Submit at the bottom right.</p>
+            <p>The payment options may switch sides on each choice.</p>
+            <p>Click Begin when you are ready.</p>
+        </div>
     `,
     choices: ['Begin']
+};
+
+// Show only a centered cross for two seconds; no response can end this trial.
+const fixation = {
+    type: jsPsychHtmlKeyboardResponse,
+    stimulus: '<div class="fixation-cross">+</div>',
+    choices: 'NO_KEYS',
+    trial_duration: 1500,
+    data: { task: 'fixation' }
 };
 
 const choice_gain = {
@@ -117,7 +128,7 @@ const choice_gain = {
 };
 
 const bisec_one_pair_gain = {
-    timeline: [choice_gain],
+    timeline: [fixation, choice_gain],
     loop_function: function () {
         return choiceNumber < numberOfChoices;
     },
