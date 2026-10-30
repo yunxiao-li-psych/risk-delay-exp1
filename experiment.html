@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <title>Risk–delay Trade-off</title>
     <script src='jspsych/jspsych.js'></script>
-    <script src="jspsych/plugin-html-keyboard-response.js"></script>
+    <script src="jspsych/plugin-html-button-response.js"></script>
     <link href="jspsych/jspsych.css" rel="stylesheet" type="text/css" />
     <style>
         .choice-options {
@@ -20,6 +20,26 @@
             border: 1px solid #ccc;
             border-radius: 8px;
             padding: 24px 16px;
+            background-color: white;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .choice-option.selected {
+            background-color: #d4edda;
+            border-color: #428653;
+        }
+
+        .choice-option:focus-visible {
+            outline: 2px solid #428653;
+            outline-offset: 3px;
+        }
+
+        .choice-actions {
+            width: min(800px, 90vw);
+            margin: 24px auto 0;
+            justify-content: flex-end;
         }
     </style>
 </head>

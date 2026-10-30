@@ -15,6 +15,7 @@ let upperBound = 1;
 let choiceNumber = 0;
 let probability;
 let riskyOnLeft;
+let selectedSide; // 'left' or 'right'; reset before each choice.
 let delay_months; // To show the delay in stimuli
 
 // For elicitation
@@ -22,24 +23,23 @@ let elict_idx_gain = 0;
 let p_hat_positive = new Array(5);
 
 const instructions = {
-    type: jsPsychHtmlKeyboardResponse,
+    type: jsPsychHtmlButtonResponse,
     stimulus: `
         <h2>Risk–delay bisection demo</h2>
         <p>Choose between a chance of gaining £${amount} now
         (otherwise £0) or gaining £${amount} for certain in several months.</p>
-        <p>Press <kbd>F</kbd> to choose the left option.<br>
-        Press <kbd>J</kbd> to choose the right option.</p>
+        <p>Click an option to select it. Your selected option will turn light green.</p>
+        <p>You can change your selection before clicking Submit at the bottom right.</p>
         <p>The payment options may switch sides on each choice.</p>
-        <p>Press <kbd>Enter</kbd> to begin.</p>
+        <p>Click Begin when you are ready.</p>
     `,
-    choices: ['Enter']
+    choices: ['Begin']
 };
 
 const choice_gain = {
-    type: jsPsychHtmlKeyboardResponse,
+    type: jsPsychHtmlButtonResponse,
     stimulus: function () {
-        let delay_months = jsPsych.evaluateTimelineVariable('delay');
-        console.log('delay_months: ', delay_months);
+        delay_months = jsPsych.evaluateTimelineVariable('delay');
         riskyOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 1)[0];
         probability = (lowerBound + upperBound) / 2;
 
@@ -47,23 +47,47 @@ const choice_gain = {
         const delayedOption = `Gain £${amount} for certain in ${delay_months} months`;
 
         return `
-            <p>Choice ${choiceNumber + 1} of ${numberOfChoices}</p>
             <div class="choice-options">
-                <div class="choice-option">
-                    <p>${riskyOnLeft ? riskyOption : delayedOption}</p>
-                    <p><kbd>F</kbd></p>
-                </div>
-                <div class="choice-option">
-                    <p>${riskyOnLeft ? delayedOption : riskyOption}</p>
-                    <p><kbd>J</kbd></p>
-                </div>
+                <button type="button" class="choice-option" data-side="left" aria-pressed="false">
+                    ${riskyOnLeft ? riskyOption : delayedOption}
+                </button>
+                <button type="button" class="choice-option" data-side="right" aria-pressed="false">
+                    ${riskyOnLeft ? delayedOption : riskyOption}
+                </button>
             </div>
             <p>Which would you prefer?</p>
         `;
     },
-    choices: ['f', 'j'],
+    // The plugin ends the trial only when Submit is clicked.
+    choices: ['Submit'],
+    button_layout: 'flex',
+    button_html: function (label) {
+        return `<button type="button" id="choice-submit" class="jspsych-btn" disabled>${label}</button>`;
+    },
+    on_load: function () {
+        selectedSide = null;
+        const display = jsPsych.getDisplayElement();
+        const options = display.querySelectorAll('.choice-option');
+        const submit = display.querySelector('#choice-submit');
+        display.querySelector('#jspsych-html-button-response-btngroup').classList.add('choice-actions');
+
+        options.forEach(function (option) {
+            option.addEventListener('click', function () {
+                selectedSide = option.dataset.side;
+                // Highlight only the current selection; allow changing it before submission.
+                options.forEach(function (otherOption) {
+                    const selected = otherOption === option;
+                    otherOption.classList.toggle('selected', selected);
+                    otherOption.setAttribute('aria-pressed', String(selected));
+                });
+                submit.disabled = false;
+            });
+        });
+    },
     on_finish: function (data) {
-        const choseLeft = jsPsych.pluginAPI.compareKeys(data.response, 'f');
+        // data.response is the Submit button index (0); selectedSide identifies the option.
+        // The plugin's rt measures time from display until submission.
+        const choseLeft = selectedSide === 'left';
         delay_months = jsPsych.evaluateTimelineVariable('delay');
         // Translate the chosen side into the payment type before updating bounds.
         const choseRisky = choseLeft === riskyOnLeft;
@@ -135,13 +159,13 @@ const bisec_one_pair_gain = {
 // };
 
 var elicit_procedure = {
-    timeline: [bisec_one_pair_gain, result],
+    timeline: [bisec_one_pair_gain],
     timeline_variables: [
         { delay: 3 },
-        { delay: 6 },
-        { delay: 12 },
-        { delay: 24 },
-        { delay: 48 }
+        { delay: 6 }
+        // { delay: 12 },
+        // { delay: 24 },
+        // { delay: 48 }
     ]
 }
 
