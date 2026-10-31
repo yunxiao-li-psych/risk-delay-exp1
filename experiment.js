@@ -58,6 +58,7 @@ const choice_gain = {
         const delayedOption = `Gain £${amount} for certain in ${delay_months} months`;
 
         return `
+            <p>Select the box matching your preference.</p>
             <div class="choice-options">
                 <button type="button" class="choice-option" data-side="left" aria-pressed="false">
                     ${riskyOnLeft ? riskyOption : delayedOption}
@@ -66,7 +67,6 @@ const choice_gain = {
                     ${riskyOnLeft ? delayedOption : riskyOption}
                 </button>
             </div>
-            <p>Which would you prefer?</p>
         `;
     },
     // The plugin ends the trial only when Submit is clicked.
