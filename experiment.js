@@ -9,14 +9,19 @@ const jsPsych = initJsPsych({
 const amount = 100;
 const numberOfChoices = 6;
 
-// Probabilities are stored from 0 to 1, and shown as percentages.
+// Reset after each indifferent pair
 let lowerBound = 0;
 let upperBound = 1;
 let choiceNumber = 0;
-let probability;
+
+
+let probability; // The presented probability for each choice
+let delay_months; // The presented delay for each choice
 let riskyOnLeft;
+let soonerOnLeft; // For the attention check, a boolean value, whether the sooner option is on the left
 let selectedSide; // 'left' or 'right'; reset before each choice.
-let delay_months; // To show the delay in stimuli
+let attentionCheckChoiceNumber; // The choice number of attention check
+
 
 // For elicitation
 let elict_idx_gain = 0;
@@ -32,6 +37,7 @@ const instructions = {
             <p>Click an option to select it. Your selected option will turn light green.</p>
             <p>You can change your selection before clicking Submit at the bottom right.</p>
             <p>The payment options may switch sides on each choice.</p>
+        <p>Some choices compare two certain payments at different times.</p>
             <p>Click Begin when you are ready.</p>
         </div>
     `,
@@ -47,6 +53,21 @@ const fixation = {
     data: { task: 'fixation' }
 };
 
+// Both normal choices and attention checks use the same clickable layout.
+function renderChoiceOptions(leftOption, rightOption) {
+    return `
+        <p>Select the box matching your preference.</p>
+        <div class="choice-options">
+            <button type="button" class="choice-option" data-side="left" aria-pressed="false">
+                ${leftOption}
+            </button>
+            <button type="button" class="choice-option" data-side="right" aria-pressed="false">
+                ${rightOption}
+            </button>
+        </div>
+    `;
+}
+
 const choice_gain = {
     type: jsPsychHtmlButtonResponse,
     stimulus: function () {
@@ -57,17 +78,10 @@ const choice_gain = {
         const riskyOption = `Gain £${amount} with ${Math.ceil(probability * 100)}% chance now`;
         const delayedOption = `Gain £${amount} for certain in ${delay_months} months`;
 
-        return `
-            <p>Select the box matching your preference.</p>
-            <div class="choice-options">
-                <button type="button" class="choice-option" data-side="left" aria-pressed="false">
-                    ${riskyOnLeft ? riskyOption : delayedOption}
-                </button>
-                <button type="button" class="choice-option" data-side="right" aria-pressed="false">
-                    ${riskyOnLeft ? delayedOption : riskyOption}
-                </button>
-            </div>
-        `;
+        return renderChoiceOptions(
+            riskyOnLeft ? riskyOption : delayedOption,
+            riskyOnLeft ? delayedOption : riskyOption
+        );
     },
     // The plugin ends the trial only when Submit is clicked.
     choices: ['Submit'],
@@ -99,12 +113,11 @@ const choice_gain = {
         // data.response is the Submit button index (0); selectedSide identifies the option.
         // The plugin's rt measures time from display until submission.
         const choseLeft = selectedSide === 'left';
-        delay_months = jsPsych.evaluateTimelineVariable('delay');
         // Translate the chosen side into the payment type before updating bounds.
         const choseRisky = choseLeft === riskyOnLeft;
         data.task = 'bisection_choice';
         data.amount = amount;
-        data.delay_months = delay_months;
+        data.delay_months = jsPsych.evaluateTimelineVariable('delay');
         data.choice_number = choiceNumber + 1;
         data.probability = probability;
         data.lower_before = lowerBound;
@@ -127,8 +140,49 @@ const choice_gain = {
     }
 };
 
+const attention_check_gain = {
+    // Reuse the selection highlight and Submit button, but replace the stimulus
+    // and on_finish so this check never updates the bisection bounds or counter.
+    ...choice_gain,
+    stimulus: function () {
+        soonerOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 1)[0];
+        const soonerOption = `Gain £${amount} for certain in 3 months`;
+        const laterOption = `Gain £${amount} for certain in 6 months`;
+        return renderChoiceOptions(
+            soonerOnLeft ? soonerOption : laterOption,
+            soonerOnLeft ? laterOption : soonerOption
+        );
+    },
+    on_finish: function (data) {
+        const choseSooner = (selectedSide === 'left') === soonerOnLeft;
+        data.task = 'attention_check';
+        data.amount = amount;
+        data.delay_months = jsPsych.evaluateTimelineVariable('delay');
+        data.before_choice_number = choiceNumber + 1;
+        data.sooner_side = soonerOnLeft ? 'left' : 'right';
+        data.chosen_side = selectedSide;
+        data.chosen_delay_months = choseSooner ? 3 : 6;
+        data.attention_passed = choseSooner;
+    }
+};
+
+const optional_attention_check = {
+    timeline: [fixation, attention_check_gain],
+    conditional_function: function () {
+        return jsPsych.evaluateTimelineVariable('delay') === 6
+            && choiceNumber + 1 === attentionCheckChoiceNumber;
+    }
+};
+
 const bisec_one_pair_gain = {
-    timeline: [fixation, choice_gain],
+    timeline: [optional_attention_check, fixation, choice_gain],
+    on_timeline_start: function () {
+        // Draw once per block, not on every loop: one extra check before a
+        // randomly selected bisection choice (1 through numberOfChoices).
+        attentionCheckChoiceNumber = jsPsych.evaluateTimelineVariable('delay') === 6
+            ? jsPsych.randomization.randomInt(1, numberOfChoices)
+            : null;
+    },
     loop_function: function () {
         return choiceNumber < numberOfChoices;
     },
@@ -136,11 +190,12 @@ const bisec_one_pair_gain = {
         p_hat_positive[elict_idx_gain] = (lowerBound + upperBound) / 2;
         console.log('p_hat_positive', p_hat_positive);
 
+        data.p_hat = (lowerBound + upperBound) / 2;
         // Reset
         lowerBound = 0;
         upperBound = 1;
         choiceNumber = 0;
-        elict_idx_gain = elict_idx_gain + 1;
+        elict_idx_gain += 1;
     }
 };
 
