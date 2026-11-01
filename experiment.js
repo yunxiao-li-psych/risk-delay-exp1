@@ -24,10 +24,12 @@ let attentionCheckChoiceNumber; // The choice number of attention check
 
 
 // For elicitation
-let elict_idx_gain = 0;
-let p_hat_positive = new Array(5);
+let elicit_idx_gain = 0;
+let p_hat_gain = new Array(5);
+let elicit_idx_loss = 0;
+let p_hat_loss = new Array(5);
 
-const instructions = {
+const instruction_gain = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
         <h2>Block 1</h2>
@@ -198,7 +200,7 @@ const bisec_one_pair_gain = {
         lowerBound = 0;
         upperBound = 1;
         choiceNumber = 0;
-        elict_idx_gain += 1;
+        elicit_idx_gain += 1;
     }
 };
 
@@ -227,7 +229,7 @@ const bisec_one_pair_gain = {
 //     }
 // };
 
-var elicit_procedure = {
+var elicit_gain = {
     timeline: [bisec_one_pair_gain],
     timeline_variables: [
         { delay: 3 },
@@ -238,6 +240,165 @@ var elicit_procedure = {
     ]
 }
 
-// Practice extension: repeat the bisection for [3, 6, 12, 24, 48],
-// resetting both bounds and choiceNumber before starting each delay.
-jsPsych.run([instructions, elicit_procedure]);
+const instruction_loss = {
+    type: jsPsychHtmlButtonResponse,
+    stimulus: `
+        <h2>Block 2</h2>
+        <div style="text-align: left; width: 864px">
+            <p>In the second block, you will choose between <br>
+            <b>losing</b> £${amount} with a probability immediately (otherwise £0)<br>
+            or <b>losing</b> £${amount} for certain in several months.</p>
+            <p>Click an option to select it. Your selected option will turn light green.
+            You can change your selection before clicking Submit at the bottom right.</p>
+        <p>Some choices compare two certain payments at different times.</p>
+            <p>Click Begin when you are ready.</p>
+        </div>
+    `,
+    choices: ['Begin']
+};
+
+const choice_loss = {
+    type: jsPsychHtmlButtonResponse,
+    stimulus: function () {
+        delay_months = jsPsych.evaluateTimelineVariable('delay');
+        riskyOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 1)[0];
+        probability = (lowerBound + upperBound) / 2;
+
+        const riskyOption = `Loss £${amount} with ${Math.ceil(probability * 100)}% chance now`;
+        const delayedOption = `Loss £${amount} for certain in ${delay_months} months`;
+
+        return renderChoiceOptions(
+            riskyOnLeft ? riskyOption : delayedOption,
+            riskyOnLeft ? delayedOption : riskyOption
+        );
+    },
+    // The plugin ends the trial only when Submit is clicked.
+    choices: ['Submit'],
+    button_layout: 'flex',
+    button_html: function (label) {
+        return `<button type="button" id="choice-submit" class="jspsych-btn" disabled>${label}</button>`;
+    },
+    on_load: function () {
+        selectedSide = null;
+        const display = jsPsych.getDisplayElement();
+        const options = display.querySelectorAll('.choice-option');
+        const submit = display.querySelector('#choice-submit');
+        display.querySelector('#jspsych-html-button-response-btngroup').classList.add('choice-actions');
+
+        options.forEach(function (option) {
+            option.addEventListener('click', function () {
+                selectedSide = option.dataset.side;
+                // Highlight only the current selection; allow changing it before submission.
+                options.forEach(function (otherOption) {
+                    const selected = otherOption === option;
+                    otherOption.classList.toggle('selected', selected);
+                    otherOption.setAttribute('aria-pressed', String(selected));
+                });
+                submit.disabled = false;
+            });
+        });
+    },
+    on_finish: function (data) {
+        // data.response is the Submit button index (0); selectedSide identifies the option.
+        // The plugin's rt measures time from display until submission.
+        const choseLeft = selectedSide === 'left';
+        // Translate the chosen side into the payment type before updating bounds.
+        const choseRisky = choseLeft === riskyOnLeft;
+        data.task = 'bisection_choice';
+        data.amount = -1 * amount;
+        data.delay_months = jsPsych.evaluateTimelineVariable('delay');
+        data.choice_number = choiceNumber + 1;
+        data.probability = probability;
+        data.lower_before = lowerBound;
+        data.upper_before = upperBound;
+        data.chose_risky = choseRisky;
+        data.risky_side = riskyOnLeft ? 'left' : 'right';
+        data.chosen_side = choseLeft ? 'left' : 'right';
+
+        // Risky preferred: try a LOWER probability next time.
+        // Delayed preferred: try a HIGHER probability next time.
+        if (choseRisky) {
+            upperBound = probability;
+        } else {
+            lowerBound = probability;
+        }
+
+        data.lower_after = lowerBound;
+        data.upper_after = upperBound;
+        choiceNumber += 1;
+    }
+};
+
+const attention_check_loss = {
+    // Reuse the selection highlight and Submit button, but replace the stimulus
+    // and on_finish so this check never updates the bisection bounds or counter.
+    ...choice_loss,
+    stimulus: function () {
+        soonerOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 1)[0];
+        const soonerOption = `Loss £${amount} for certain in 12 months`;
+        const laterOption = `Loss £${amount} for certain in 24 months`;
+        return renderChoiceOptions(
+            soonerOnLeft ? soonerOption : laterOption,
+            soonerOnLeft ? laterOption : soonerOption
+        );
+    },
+    on_finish: function (data) {
+        const choseSooner = (selectedSide === 'left') === soonerOnLeft;
+        data.task = 'attention_check';
+        data.amount = -1 * amount;
+        data.delay_months = jsPsych.evaluateTimelineVariable('delay');
+        data.before_choice_number = choiceNumber + 1;
+        data.sooner_side = soonerOnLeft ? 'left' : 'right';
+        data.chosen_side = selectedSide;
+        data.chosen_delay_months = choseSooner ? 3 : 6;
+        data.attention_passed = choseSooner;
+    }
+};
+
+const optional_attention_check_loss = {
+    timeline: [fixation, attention_check_loss],
+    conditional_function: function () {
+        return jsPsych.evaluateTimelineVariable('delay') === 12
+            && choiceNumber + 1 === attentionCheckChoiceNumber;
+    }
+};
+
+const bisec_one_pair_loss = {
+    timeline: [optional_attention_check_loss, fixation, choice_loss],
+    on_timeline_start: function () {
+        // Draw once per block, not on every loop: one extra check before a
+        // randomly selected bisection choice (1 through numberOfChoices).
+        attentionCheckChoiceNumber = jsPsych.evaluateTimelineVariable('delay') === 12
+            ? jsPsych.randomization.randomInt(1, numberOfChoices)
+            : null;
+    },
+    loop_function: function () {
+        return choiceNumber < numberOfChoices;
+    },
+    on_timeline_finish: function (data) {
+        p_hat_loss[elicit_idx_loss] = (lowerBound + upperBound) / 2;
+        console.log('p_hat_loss', p_hat_loss);
+        jsPsych.data.get().addToLast({
+            p_hat: (lowerBound + upperBound) / 2
+        })
+        // Reset
+        lowerBound = 0;
+        upperBound = 1;
+        choiceNumber = 0;
+        elicit_idx_loss += 1;
+    }
+};
+
+
+var elicit_loss = {
+    timeline: [bisec_one_pair_loss],
+    timeline_variables: [
+        { delay: 3 },
+        { delay: 6 },
+        { delay: 12 }
+        // { delay: 24 },
+        // { delay: 48 }
+    ]
+}
+
+jsPsych.run([instruction_gain, elicit_gain, instruction_loss, elicit_loss]);
