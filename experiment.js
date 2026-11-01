@@ -187,10 +187,12 @@ const bisec_one_pair_gain = {
         return choiceNumber < numberOfChoices;
     },
     on_timeline_finish: function () {
-        p_hat_positive[elict_idx_gain] = (lowerBound + upperBound) / 2;
-        console.log('p_hat_positive', p_hat_positive);
+        p_hat_gain[elicit_idx_gain] = (lowerBound + upperBound) / 2;
+        console.log('p_hat_gain', p_hat_gain);
+        jsPsych.data.get().addToLast({
+            p_hat: (lowerBound + upperBound) / 2
+        })
 
-        data.p_hat = (lowerBound + upperBound) / 2;
         // Reset
         lowerBound = 0;
         upperBound = 1;
