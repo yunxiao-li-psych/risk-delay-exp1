@@ -30,13 +30,14 @@ let p_hat_positive = new Array(5);
 const instructions = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
-        <h2>Risk–delay bisection demo</h2>
-        <div style="text-align: left;">
-            <p>Choose between a chance of gaining £${amount} now
-            (otherwise £0) or gaining £${amount} for certain in several months.</p>
-            <p>Click an option to select it. Your selected option will turn light green.</p>
-            <p>You can change your selection before clicking Submit at the bottom right.</p>
-            <p>The payment options may switch sides on each choice.</p>
+        <h2>Block 1</h2>
+        <div style="text-align: left; width: 864px">
+            <p>The experiment consists of three blocks.
+            In the first block, you will choose between <br>
+            <b>gaining</b> £${amount} with a probability immediately (otherwise £0)<br>
+            or <b>gaining</b> £${amount} for certain in several months.</p>
+            <p>Click an option to select it. Your selected option will turn light green.
+            You can change your selection before clicking Submit at the bottom right.</p>
         <p>Some choices compare two certain payments at different times.</p>
             <p>Click Begin when you are ready.</p>
         </div>
