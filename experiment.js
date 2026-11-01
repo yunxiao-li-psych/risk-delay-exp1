@@ -500,8 +500,49 @@ var emo_abs_delay_loss = {
 }
 
 
+var emo_abs_risk_gain_choice = {
+    type: jsPsychSurveyMultiChoice,
+    questions: [
+        {
+            prompt: `
+            <div style = "text-align: left; width: 864px">
+            <p>Imagine that you will <b>gain</b> £100 with ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}% chance.</p>
+            <p>If the chance of the event were ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}%, would the anticipation be psychologically 
+            pleasurable or displeasurable? In other words, how would you feel before the chance is resolved?</p>
+            </div>
+            `,
+            options: ['Like the feeling of waiting', 'Dislike the feeling of waiting'],
+            name: "emo_abs_risk_gain_yesno",
+            required: true
+        }
+    ],
+    on_finish: function (data) {
+        data.task = 'emo_abs_risk_gain_choice';
+        const answer = data.response.emo_abs_risk_gain_yesno;
+        data.emo_abs_sign = answer === 'Like the feeling of waiting' ? 1 : -1;
+    }
+}
+
+var emo_abs_risk_gain_slider = {
+    type: jsPsychHtmlSliderResponse,
+    stimulus: `
+    <div style = "text-align: left; width: 864px">
+    <p>Imagine that you will <b>gain</b> £100 with ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}% chance.</p>
+    <p>How strongly would anticipating this event affect your feelings before the chance is resolved?</p>
+    </div>
+    `,
+    labels: ['0 Not at all', '50 Strongly', '100 Extremely'],
+    require_movement: true,
+    on_finish: function (data) {
+        data.task = 'emo_abs_risk_gain_slider'
+    }
+}
+
+var emo_abs_risk_gain = {
+    timeline: [emo_abs_risk_gain_choice, emo_abs_risk_gain_slider]
+}
 
 
 
 //jsPsych.run([instruction_gain, elicit_gain, instruction_loss, elicit_loss]);
-jsPsych.run([instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss])
+jsPsych.run([instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss, emo_abs_risk_gain])
