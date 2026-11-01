@@ -432,6 +432,8 @@ var emo_abs_delay_gain_choice = {
     ],
     on_finish: function (data) {
         data.task = 'emo_abs_delay_gain_choice';
+        const answer = data.response.emo_abs_delay_gain_yesno;
+        data.emo_abs_sign = answer === 'Like the feeling of waiting' ? 1 : -1;
     }
 }
 
@@ -439,7 +441,7 @@ var emo_abs_delay_gain_slider = {
     type: jsPsychHtmlSliderResponse,
     stimulus: `
     <div style = "text-align: left; width: 864px">
-    <p>Imagine that you will definitely gain £100 in ${delay_levels[rand_delay_idx]} months.</p>
+    <p>Imagine that you will definitely <b>gain</b> £100 in ${delay_levels[rand_delay_idx]} months.</p>
     <p>How strongly would anticipating this event affect your feelings while waiting for the event?</p>
     </div>
     `,
