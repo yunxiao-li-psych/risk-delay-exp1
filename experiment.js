@@ -40,12 +40,12 @@ const instruction_gain = {
             <b>gaining</b> £${amount} with a probability immediately (otherwise £0)<br>
             or <b>gaining</b> £${amount} for certain in several months.</p>
             <p>Click an option to select it. Your selected option will turn light green.
-            You can change your selection before clicking Submit at the bottom right.</p>
+            You can change your selection before clicking Continue at the bottom right.</p>
         <p>Some choices compare two certain payments at different times.</p>
-            <p>Click Begin when you are ready.</p>
+            <p>Click Continue when you are ready.</p>
         </div>
     `,
-    choices: ['Begin']
+    choices: ['Continue']
 };
 
 // Show only a centered cross for two seconds; no response can end this trial.
@@ -87,9 +87,8 @@ const choice_gain = {
             riskyOnLeft ? delayedOption : riskyOption
         );
     },
-    // The plugin ends the trial only when Submit is clicked.
-    choices: ['Submit'],
-    button_layout: 'flex',
+    choices: ['Continue'],
+    button_layout: 'grid',
     button_html: function (label) {
         return `<button type="button" id="choice-submit" class="jspsych-btn" disabled>${label}</button>`;
     },
@@ -114,7 +113,7 @@ const choice_gain = {
         });
     },
     on_finish: function (data) {
-        // data.response is the Submit button index (0); selectedSide identifies the option.
+        // data.response is the Continue button index (0); selectedSide identifies the option.
         // The plugin's rt measures time from display until submission.
         const choseLeft = selectedSide === 'left';
         // Translate the chosen side into the payment type before updating bounds.
@@ -145,7 +144,7 @@ const choice_gain = {
 };
 
 const attention_check_gain = {
-    // Reuse the selection highlight and Submit button, but replace the stimulus
+    // Reuse the selection highlight and Continue button, but replace the stimulus
     // and on_finish so this check never updates the bisection bounds or counter.
     ...choice_gain,
     stimulus: function () {
@@ -250,12 +249,12 @@ const instruction_loss = {
             <b>losing</b> £${amount} with a probability immediately (otherwise £0)<br>
             or <b>losing</b> £${amount} for certain in several months.</p>
             <p>Click an option to select it. Your selected option will turn light green.
-            You can change your selection before clicking Submit at the bottom right.</p>
+            You can change your selection before clicking Continue at the bottom right.</p>
         <p>Some choices compare two certain payments at different times.</p>
-            <p>Click Begin when you are ready.</p>
+            <p>Click Continue when you are ready.</p>
         </div>
     `,
-    choices: ['Begin']
+    choices: ['Continue']
 };
 
 const choice_loss = {
@@ -273,8 +272,7 @@ const choice_loss = {
             riskyOnLeft ? delayedOption : riskyOption
         );
     },
-    // The plugin ends the trial only when Submit is clicked.
-    choices: ['Submit'],
+    choices: ['Continue'],
     button_layout: 'flex',
     button_html: function (label) {
         return `<button type="button" id="choice-submit" class="jspsych-btn" disabled>${label}</button>`;
@@ -300,7 +298,7 @@ const choice_loss = {
         });
     },
     on_finish: function (data) {
-        // data.response is the Submit button index (0); selectedSide identifies the option.
+        // data.response is the Continue button index (0); selectedSide identifies the option.
         // The plugin's rt measures time from display until submission.
         const choseLeft = selectedSide === 'left';
         // Translate the chosen side into the payment type before updating bounds.
@@ -331,7 +329,7 @@ const choice_loss = {
 };
 
 const attention_check_loss = {
-    // Reuse the selection highlight and Submit button, but replace the stimulus
+    // Reuse the selection highlight and Continue button, but replace the stimulus
     // and on_finish so this check never updates the bisection bounds or counter.
     ...choice_loss,
     stimulus: function () {
@@ -408,10 +406,10 @@ var instruction_emo = {
     <h2>Block 3</h2>
     <div style = "text-align: left; width: 864px">
     <p>In this block, you will provide your emotional strength to risk and probability.</p>
-    <p> Click Begin when you are ready.</p>
+    <p> Click Continue when you are ready.</p>
     </div>
     `,
-    choices: ['Begin']
+    choices: ['Continue']
 }
 
 var emo_abs_delay_gain_choice = {
