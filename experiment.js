@@ -452,6 +452,56 @@ var emo_abs_delay_gain_slider = {
     }
 }
 
+var emo_abs_delay_gain = {
+    timeline: [emo_abs_delay_gain_choice, emo_abs_delay_gain_slider]
+}
+
+
+var emo_abs_delay_loss_choice = {
+    type: jsPsychSurveyMultiChoice,
+    questions: [
+        {
+            prompt: `
+            <div style = "text-align: left; width: 864px">
+            <p>Imagine that you will definitely <b>lose</b> £100 in ${delay_levels[rand_delay_idx]} months.</p>
+            <p>If this event were ${delay_levels[rand_delay_idx]} months away, would the anticipation be psychologically 
+            pleasurable or displeasurable? In other words, how would you feel while waiting for it?</p>
+            </div>
+            `,
+            options: ['Like the feeling of waiting', 'Dislike the feeling of waiting'],
+            name: "emo_abs_delay_loss_yesno",
+            required: true
+        }
+    ],
+    on_finish: function (data) {
+        data.task = 'emo_abs_delay_loss_choice';
+        const answer = data.response.emo_abs_delay_loss_yesno;
+        data.emo_abs_sign = answer === 'Like the feeling of waiting' ? 1 : -1;
+    }
+}
+
+var emo_abs_delay_loss_slider = {
+    type: jsPsychHtmlSliderResponse,
+    stimulus: `
+    <div style = "text-align: left; width: 864px">
+    <p>Imagine that you will definitely <b>lose</b> £100 in ${delay_levels[rand_delay_idx]} months.</p>
+    <p>How strongly would anticipating this event affect your feelings while waiting for the event?</p>
+    </div>
+    `,
+    labels: ['0 Not at all', '50 Strongly', '100 Extremely'],
+    require_movement: true,
+    on_finish: function (data) {
+        data.task = 'emo_abs_delay_loss_slider'
+    }
+}
+
+var emo_abs_delay_loss = {
+    timeline: [emo_abs_delay_loss_choice, emo_abs_delay_loss_slider]
+}
+
+
+
+
 
 //jsPsych.run([instruction_gain, elicit_gain, instruction_loss, elicit_loss]);
-jsPsych.run([instruction_emo, emo_abs_delay_gain_choice, emo_abs_delay_gain_slider])
+jsPsych.run([instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss])
