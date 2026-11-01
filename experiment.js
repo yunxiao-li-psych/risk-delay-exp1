@@ -21,7 +21,8 @@ let riskyOnLeft;
 let soonerOnLeft; // For the attention check, a boolean value, whether the sooner option is on the left
 let selectedSide; // 'left' or 'right'; reset before each choice.
 let attentionCheckChoiceNumber; // The choice number of attention check
-
+let delay_levels = [3, 6, 12, 24, 48]
+let rand_delay_idx = Math.floor(Math.random() * 6) // Randomly select a delay for the emotional strength task
 
 // For elicitation
 let elicit_idx_gain = 0;
@@ -35,7 +36,7 @@ const instruction_gain = {
         <h2>Block 1</h2>
         <div style="text-align: left; width: 864px">
             <p>The experiment consists of three blocks.
-            In the first block, you will choose between <br>
+            In this block, you will choose between <br>
             <b>gaining</b> £${amount} with a probability immediately (otherwise £0)<br>
             or <b>gaining</b> £${amount} for certain in several months.</p>
             <p>Click an option to select it. Your selected option will turn light green.
@@ -401,4 +402,54 @@ var elicit_loss = {
     ]
 }
 
-jsPsych.run([instruction_gain, elicit_gain, instruction_loss, elicit_loss]);
+var instruction_emo = {
+    type: jsPsychHtmlButtonResponse,
+    stimulus: `
+    <h2>Block 3</h2>
+    <div style = "text-align: left; width: 864px">
+    <p>In this block, you will provide your emotional strength to risk and probability.</p>
+    <p> Click Begin when you are ready.</p>
+    </div>
+    `,
+    choices: ['Begin']
+}
+
+var emo_abs_delay_gain_choice = {
+    type: jsPsychSurveyMultiChoice,
+    questions: [
+        {
+            prompt: `
+            <div style = "text-align: left; width: 864px">
+            <p>Imagine that you will definitely <b>gain</b> £100 in ${delay_levels[rand_delay_idx]} months.</p>
+            <p>If this event were ${delay_levels[rand_delay_idx]} months away, would the anticipation be psychologically 
+            pleasurable or displeasurable? In other words, how would you feel while waiting for it?</p>
+            </div>
+            `,
+            options: ['Like the feeling of waiting', 'Dislike the feeling of waiting'],
+            name: "emo_abs_delay_gain_yesno",
+            required: true
+        }
+    ],
+    on_finish: function (data) {
+        data.task = 'emo_abs_delay_gain_choice';
+    }
+}
+
+var emo_abs_delay_gain_slider = {
+    type: jsPsychHtmlSliderResponse,
+    stimulus: `
+    <div style = "text-align: left; width: 864px">
+    <p>Imagine that you will definitely gain £100 in ${delay_levels[rand_delay_idx]} months.</p>
+    <p>How strongly would anticipating this event affect your feelings while waiting for the event?</p>
+    </div>
+    `,
+    labels: ['0 Not at all', '50 Strongly', '100 Extremely'],
+    require_movement: true,
+    on_finish: function (data) {
+        data.task = 'emo_abs_delay_gain_slider'
+    }
+}
+
+
+//jsPsych.run([instruction_gain, elicit_gain, instruction_loss, elicit_loss]);
+jsPsych.run([instruction_emo, emo_abs_delay_gain_choice, emo_abs_delay_gain_slider])
