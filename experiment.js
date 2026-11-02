@@ -24,6 +24,9 @@ let attentionCheckChoiceNumber; // The choice number of attention check
 let delay_levels = [3, 6, 12, 24, 48]
 let rand_delay_idx = Math.floor(Math.random() * 6) // Randomly select a delay for the emotional strength task
 
+let emo_rel_delay_stronger; // which domain do people have a stronger emotion in gain or loss
+let emo_rel_risk_stronger;
+
 // For elicitation
 let elicit_idx_gain = 0;
 let p_hat_gain = new Array(5);
@@ -583,7 +586,83 @@ var emo_abs_risk_loss = {
     timeline: [emo_abs_risk_loss_choice, emo_abs_risk_loss_slider]
 }
 
+var emo_rel_delay_choice = {
+    type: jsPsychSurveyMultiChoice,
+    questions: [
+        {
+            prompt: `
+            <div style = "text-align: left; width: 864px">
+            <p>Imagine the following two events:</p>
+            <ul>
+                <li>You will gain £${amount} in ${delay_levels[rand_delay_idx]} months.</li>
+                <li>You will lose £${amount}  in ${delay_levels[rand_delay_idx]} months. </li>
+            </ul>
+            <p>Thinking about how you would feel <b>during the the waiting</b>, rather than when the outcome 
+            actually occurs, which situation would evoke stronger feelings?</p>
+            </div>
+            `,
+            options: [`Waiting to gain £${amount}`, `Waiting to lose £${amount}`, 'Both situations would evoke equally strong feelings'],
+            name: "emo_rel_delay_abc",
+            required: true
+        }
+    ],
+    on_finish: function (data) {
+        data.task = "emo_rel_delay_choice";
+        const answer = data.response.emo_rel_delay_abc;
 
+        switch (answer) {
+            case `Waiting to gain £${amount}`:
+                emo_rel_delay_stronger = 'gain';
+                break;
+            case `Waiting to lose £${amount}`:
+                emo_rel_delay_stronger = 'lose';
+                break
+            case 'Both situations would evoke equally strong feelings':
+                emo_rel_delay_stronger = 'null';
+        }
+    }
+}
 
-jsPsych.run([instruction_gain, elicit_gain, instruction_loss, elicit_loss, instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss, emo_abs_risk_gain, emo_abs_risk_loss]);
-//jsPsych.run([instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss, emo_abs_risk_gain, emo_abs_risk_loss])
+var emo_rel_delay_rating = {
+    type: jsPsychSurveyHtmlForm,
+    // Build this text when the trial runs, after the preceding choice is recorded.
+    preamble: function () {
+        return `
+        <div style = "text-align: left; width: 864px">
+        <p>You indicated that waiting to ${emo_rel_delay_stronger} £${amount} would evoke stronger feelings.
+        Compared with the other situation, approximately how many times as intense would these feelings be? (1 = Equally strong)</p>
+        </div>
+        `;
+    },
+    html: `
+        <div style="display: flex; justify-content: center; align-items: center; gap: 5px;">
+            <input
+                type="text"
+                id="rel_delay"
+                name="rel_delay"
+                inputmode="decimal"
+                required
+                pattern="^(0|[1-9][0-9]*)(\.[0-9]+)?$"
+                title="Please enter a valid ratio."
+                style="width: 120px; font-size: 18px; padding: 5px;"
+            >
+        </div>
+    `,
+
+    button_label: 'Continue',
+    on_finish: function (data) {
+        data.emo_ratio = data.response.rel_delay;
+        data.task = 'emo_rel_delay_ratio';
+    }
+}
+
+var emo_rel_delay_rating_tl = {
+    timeline: [emo_rel_delay_rating],
+    conditional_function: function () {
+        return emo_rel_delay_stronger === 'gain'
+            || emo_rel_delay_stronger === 'lose';
+    }
+}
+
+//jsPsych.run([instruction_gain, elicit_gain, instruction_loss, elicit_loss, instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss, emo_abs_risk_gain, emo_abs_risk_loss]);
+jsPsych.run([emo_rel_delay_choice, emo_rel_delay_rating_tl])
