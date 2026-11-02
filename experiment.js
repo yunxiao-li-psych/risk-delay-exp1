@@ -279,7 +279,7 @@ const choice_loss = {
         );
     },
     choices: ['Continue'],
-    button_layout: 'flex',
+    button_layout: 'grid',
     button_html: function (label) {
         return `<button type="button" id="choice-submit" class="jspsych-btn" disabled>${label}</button>`;
     },
@@ -603,7 +603,7 @@ var emo_rel_delay_choice = {
                 <li>You will gain £${amount} in ${delay_levels[rand_delay_idx]} months.</li>
                 <li>You will lose £${amount}  in ${delay_levels[rand_delay_idx]} months. </li>
             </ul>
-            <p>Thinking about how you would feel <b>during the the waiting</b>, rather than when the outcome 
+            <p>Thinking about how you would feel <b>during the waiting</b>, rather than when the outcome 
             actually occurs, which situation would evoke stronger feelings?</p>
             </div>
             `,
@@ -664,9 +664,88 @@ var emo_rel_delay_rating = {
 
 var emo_rel_delay = {
     timeline: [emo_rel_delay_choice, {
-        timeline: emo_rel_delay_rating,
+        timeline: [emo_rel_delay_rating],
         conditional_function: function () {
             return emo_rel_delay_stronger !== 'null';
+        }
+    }]
+};
+
+var emo_rel_risk_choice = {
+    type: jsPsychSurveyMultiChoice,
+    questions: [
+        {
+            prompt: `
+            <div style = "text-align: left; width: 864px">
+            <p>Imagine the following two events:</p>
+            <ul>
+                <li>You will gain £${amount} with ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}% chance.</li>
+                <li>You will lose £${amount} with ${Math.ceil(p_hat_loss[rand_delay_idx] * 100)}% chance.</li>
+            </ul>
+            <p>Thinking about how you would feel <b>when facing the uncertainty</b>, rather than when the outcome 
+            actually occurs, which situation would evoke stronger feelings?</p>
+            </div>
+            `,
+            options: [`The uncertainty of gaining £${amount}`, `The uncertainty of losing £${amount}`, 'Both situations would evoke equally strong feelings'],
+            name: "emo_rel_risk_abc",
+            required: true
+        }
+    ],
+    on_finish: function (data) {
+        data.task = "emo_rel_risk_choice";
+        const answer = data.response.emo_rel_risk_abc;
+
+        switch (answer) {
+            case `The uncertainty of gaining £${amount}`:
+                emo_rel_risk_stronger = 'gaining';
+                break;
+            case `The uncertainty of losing £${amount}`:
+                emo_rel_risk_stronger = 'losing';
+                break
+            case 'Both situations would evoke equally strong feelings':
+                emo_rel_risk_stronger = 'null';
+        }
+    }
+};
+
+var emo_rel_risk_rating = {
+    type: jsPsychSurveyHtmlForm,
+    // Build this text when the trial runs, after the preceding choice is recorded.
+    preamble: function () {
+        return `
+        <div style = "text-align: left; width: 864px">
+        <p>You indicated that the uncertainty of ${emo_rel_risk_stronger} £${amount} would evoke stronger feelings.
+        Compared with the other situation, approximately how many times as intense would these feelings be? (1 = Equally strong)</p>
+        </div>
+        `;
+    },
+    html: `
+        <div style="display: flex; justify-content: center; align-items: center; gap: 5px;">
+            <input
+                type="text"
+                id="rel_risk"
+                name="rel_risk"
+                inputmode="decimal"
+                required
+                pattern="^(0|[1-9][0-9]*)(\.[0-9]+)?$"
+                title="Please enter a valid ratio."
+                style="width: 120px; font-size: 18px; padding: 5px;"
+            >
+        </div>
+    `,
+
+    button_label: 'Continue',
+    on_finish: function (data) {
+        data.emo_ratio = data.response.rel_risk;
+        data.task = 'emo_rel_risk_ratio';
+    }
+};
+
+var emo_rel_risk = {
+    timeline: [emo_rel_risk_choice, {
+        timeline: [emo_rel_risk_rating],
+        conditional_function: function () {
+            return emo_rel_risk_stronger !== 'null';
         }
     }]
 };
@@ -674,4 +753,4 @@ var emo_rel_delay = {
 
 
 //jsPsych.run([instruction_gain, elicit_gain, instruction_loss, elicit_loss, instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss, emo_abs_risk_gain, emo_abs_risk_loss]);
-jsPsych.run([emo_rel_delay_choice, emo_rel_delay_rating_tl])
+jsPsych.run([block_elicit_gain, block_elicit_loss])
