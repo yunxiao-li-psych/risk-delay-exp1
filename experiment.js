@@ -241,7 +241,7 @@ var elicit_gain = {
         // { delay: 24 },
         // { delay: 48 }
     ]
-}
+};
 
 const instruction_loss = {
     type: jsPsychHtmlButtonResponse,
@@ -401,7 +401,7 @@ var elicit_loss = {
         // { delay: 24 },
         // { delay: 48 }
     ]
-}
+};
 
 var instruction_emo = {
     type: jsPsychHtmlButtonResponse,
@@ -413,7 +413,7 @@ var instruction_emo = {
     </div>
     `,
     choices: ['Continue']
-}
+};
 
 var emo_abs_delay_gain_choice = {
     type: jsPsychSurveyMultiChoice,
@@ -436,7 +436,7 @@ var emo_abs_delay_gain_choice = {
         const answer = data.response.emo_abs_delay_gain_yesno;
         data.emo_abs_sign = answer === 'Like the feeling of waiting' ? 1 : -1;
     }
-}
+};
 
 var emo_abs_delay_gain_slider = {
     type: jsPsychHtmlSliderResponse,
@@ -451,11 +451,11 @@ var emo_abs_delay_gain_slider = {
     on_finish: function (data) {
         data.task = 'emo_abs_delay_gain_slider'
     }
-}
+};
 
 var emo_abs_delay_gain = {
     timeline: [emo_abs_delay_gain_choice, emo_abs_delay_gain_slider]
-}
+};
 
 
 var emo_abs_delay_loss_choice = {
@@ -479,7 +479,7 @@ var emo_abs_delay_loss_choice = {
         const answer = data.response.emo_abs_delay_loss_yesno;
         data.emo_abs_sign = answer === 'Like the feeling of waiting' ? 1 : -1;
     }
-}
+};
 
 var emo_abs_delay_loss_slider = {
     type: jsPsychHtmlSliderResponse,
@@ -494,11 +494,11 @@ var emo_abs_delay_loss_slider = {
     on_finish: function (data) {
         data.task = 'emo_abs_delay_loss_slider'
     }
-}
+};
 
 var emo_abs_delay_loss = {
     timeline: [emo_abs_delay_loss_choice, emo_abs_delay_loss_slider]
-}
+};
 
 
 var emo_abs_risk_gain_choice = {
@@ -522,7 +522,7 @@ var emo_abs_risk_gain_choice = {
         const answer = data.response.emo_abs_risk_gain_yesno;
         data.emo_abs_sign = answer === 'Like the feeling of waiting' ? 1 : -1;
     }
-}
+};
 
 var emo_abs_risk_gain_slider = {
     type: jsPsychHtmlSliderResponse,
@@ -537,11 +537,11 @@ var emo_abs_risk_gain_slider = {
     on_finish: function (data) {
         data.task = 'emo_abs_risk_gain_slider'
     }
-}
+};
 
 var emo_abs_risk_gain = {
     timeline: [emo_abs_risk_gain_choice, emo_abs_risk_gain_slider]
-}
+};
 
 
 var emo_abs_risk_loss_choice = {
@@ -565,7 +565,7 @@ var emo_abs_risk_loss_choice = {
         const answer = data.response.emo_abs_risk_loss_yesno;
         data.emo_abs_sign = answer === 'Like the feeling of waiting' ? 1 : -1;
     }
-}
+};
 
 var emo_abs_risk_loss_slider = {
     type: jsPsychHtmlSliderResponse,
@@ -580,11 +580,11 @@ var emo_abs_risk_loss_slider = {
     on_finish: function (data) {
         data.task = 'emo_abs_risk_loss_slider'
     }
-}
+};
 
 var emo_abs_risk_loss = {
     timeline: [emo_abs_risk_loss_choice, emo_abs_risk_loss_slider]
-}
+};
 
 var emo_rel_delay_choice = {
     type: jsPsychSurveyMultiChoice,
@@ -621,7 +621,7 @@ var emo_rel_delay_choice = {
                 emo_rel_delay_stronger = 'null';
         }
     }
-}
+};
 
 var emo_rel_delay_rating = {
     type: jsPsychSurveyHtmlForm,
@@ -654,15 +654,18 @@ var emo_rel_delay_rating = {
         data.emo_ratio = data.response.rel_delay;
         data.task = 'emo_rel_delay_ratio';
     }
-}
+};
 
-var emo_rel_delay_rating_tl = {
-    timeline: [emo_rel_delay_rating],
-    conditional_function: function () {
-        return emo_rel_delay_stronger === 'gain'
-            || emo_rel_delay_stronger === 'lose';
-    }
-}
+var emo_rel_delay = {
+    timeline: [emo_rel_delay_choice, {
+        timeline: emo_rel_delay_rating,
+        conditional_function: function () {
+            return emo_rel_delay_stronger !== 'null';
+        }
+    }]
+};
+
+
 
 //jsPsych.run([instruction_gain, elicit_gain, instruction_loss, elicit_loss, instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss, emo_abs_risk_gain, emo_abs_risk_loss]);
 jsPsych.run([emo_rel_delay_choice, emo_rel_delay_rating_tl])
