@@ -232,15 +232,18 @@ const bisec_one_pair_gain = {
 //     }
 // };
 
-var elicit_gain = {
-    timeline: [bisec_one_pair_gain],
-    timeline_variables: [
-        { delay: 3 },
-        { delay: 6 }
-        // { delay: 12 },
-        // { delay: 24 },
-        // { delay: 48 }
-    ]
+// The block of eliciting indifferece pairs for gains
+var block_elicit_gain = {
+    timeline: [instruction_gain, {
+        timeline: [bisec_one_pair_gain],
+        timeline_variables: [
+            { delay: 3 },
+            { delay: 6 }
+            // { delay: 12 },
+            // { delay: 24 },
+            // { delay: 48 }
+        ]
+    }]
 };
 
 const instruction_loss = {
@@ -392,15 +395,18 @@ const bisec_one_pair_loss = {
 };
 
 
-var elicit_loss = {
-    timeline: [bisec_one_pair_loss],
-    timeline_variables: [
-        { delay: 3 },
-        { delay: 6 },
-        { delay: 12 }
-        // { delay: 24 },
-        // { delay: 48 }
-    ]
+// The block of eliciting indifferece pairs for losses
+var block_elicit_loss = {
+    timeline: [instruction_loss, {
+        timeline: [bisec_one_pair_loss],
+        timeline_variables: [
+            { delay: 3 },
+            { delay: 6 },
+            { delay: 12 }
+            // { delay: 24 },
+            // { delay: 48 }
+        ]
+    }]
 };
 
 var instruction_emo = {
