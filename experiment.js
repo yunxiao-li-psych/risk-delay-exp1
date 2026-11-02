@@ -418,7 +418,7 @@ var emo_abs_delay_gain_choice = {
         {
             prompt: `
             <div style = "text-align: left; width: 864px">
-            <p>Imagine that you will definitely <b>gain</b> £100 in ${delay_levels[rand_delay_idx]} months.</p>
+            <p>Imagine that you will definitely <b>gain</b> £${amount} in ${delay_levels[rand_delay_idx]} months.</p>
             <p>If this event were ${delay_levels[rand_delay_idx]} months away, would the anticipation be psychologically 
             pleasurable or displeasurable? In other words, how would you feel while waiting for it?</p>
             </div>
@@ -439,7 +439,7 @@ var emo_abs_delay_gain_slider = {
     type: jsPsychHtmlSliderResponse,
     stimulus: `
     <div style = "text-align: left; width: 864px">
-    <p>Imagine that you will definitely <b>gain</b> £100 in ${delay_levels[rand_delay_idx]} months.</p>
+    <p>Imagine that you will definitely <b>gain</b> £${amount} in ${delay_levels[rand_delay_idx]} months.</p>
     <p>How strongly would anticipating this event affect your feelings while waiting for the event?</p>
     </div>
     `,
@@ -461,7 +461,7 @@ var emo_abs_delay_loss_choice = {
         {
             prompt: `
             <div style = "text-align: left; width: 864px">
-            <p>Imagine that you will definitely <b>lose</b> £100 in ${delay_levels[rand_delay_idx]} months.</p>
+            <p>Imagine that you will definitely <b>lose</b> £${amount} in ${delay_levels[rand_delay_idx]} months.</p>
             <p>If this event were ${delay_levels[rand_delay_idx]} months away, would the anticipation be psychologically 
             pleasurable or displeasurable? In other words, how would you feel while waiting for it?</p>
             </div>
@@ -482,7 +482,7 @@ var emo_abs_delay_loss_slider = {
     type: jsPsychHtmlSliderResponse,
     stimulus: `
     <div style = "text-align: left; width: 864px">
-    <p>Imagine that you will definitely <b>lose</b> £100 in ${delay_levels[rand_delay_idx]} months.</p>
+    <p>Imagine that you will definitely <b>lose</b> £${amount} in ${delay_levels[rand_delay_idx]} months.</p>
     <p>How strongly would anticipating this event affect your feelings while waiting for the event?</p>
     </div>
     `,
@@ -504,7 +504,7 @@ var emo_abs_risk_gain_choice = {
         {
             prompt: `
             <div style = "text-align: left; width: 864px">
-            <p>Imagine that you will <b>gain</b> £100 with ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}% chance.</p>
+            <p>Imagine that you will <b>gain</b> £${amount} with ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}% chance.</p>
             <p>If the chance of the event were ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}%, would the anticipation be psychologically 
             pleasurable or displeasurable? In other words, how would you feel before the chance is resolved?</p>
             </div>
@@ -525,7 +525,7 @@ var emo_abs_risk_gain_slider = {
     type: jsPsychHtmlSliderResponse,
     stimulus: `
     <div style = "text-align: left; width: 864px">
-    <p>Imagine that you will <b>gain</b> £100 with ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}% chance.</p>
+    <p>Imagine that you will <b>gain</b> £${amount} with ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}% chance.</p>
     <p>How strongly would anticipating this event affect your feelings before the chance is resolved?</p>
     </div>
     `,
@@ -547,7 +547,7 @@ var emo_abs_risk_loss_choice = {
         {
             prompt: `
             <div style = "text-align: left; width: 864px">
-            <p>Imagine that you will <b>lose</b> £100 with ${Math.ceil(p_hat_loss[rand_delay_idx] * 100)}% chance.</p>
+            <p>Imagine that you will <b>lose</b> £${amount} with ${Math.ceil(p_hat_loss[rand_delay_idx] * 100)}% chance.</p>
             <p>If the chance of the event were ${Math.ceil(p_hat_loss[rand_delay_idx] * 100)}%, would the anticipation be psychologically 
             pleasurable or displeasurable? In other words, how would you feel before the chance is resolved?</p>
             </div>
@@ -568,7 +568,7 @@ var emo_abs_risk_loss_slider = {
     type: jsPsychHtmlSliderResponse,
     stimulus: `
     <div style = "text-align: left; width: 864px">
-    <p>Imagine that you will <b>lose</b> £100 with ${Math.ceil(p_hat_loss[rand_delay_idx] * 100)}% chance.</p>
+    <p>Imagine that you will <b>lose</b> £${amount} with ${Math.ceil(p_hat_loss[rand_delay_idx] * 100)}% chance.</p>
     <p>How strongly would anticipating this event affect your feelings before the chance is resolved?</p>
     </div>
     `,
