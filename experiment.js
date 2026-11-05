@@ -40,8 +40,7 @@ const instruction_gain = {
             In this block, you will choose between <br>
             <b>gaining</b> £${amount} with a probability immediately (otherwise £0)<br>
             or <b>gaining</b> £${amount} for certain in several months.</p>
-            <p>Click an option to select it. Your selected option will turn light green.
-            You can change your selection before clicking Continue.</p>
+            <p>Click an option to select it. You can change your selection before clicking Continue.</p>
         <p>Some choices compare two certain payments at different times.</p>
             <p>Click Continue when you are ready.</p>
         </div>
@@ -252,8 +251,7 @@ const instruction_loss = {
             <p>In this block, you will choose between <br>
             <b>losing</b> £${amount} with a probability immediately (otherwise £0)<br>
             or <b>losing</b> £${amount} for certain in several months.</p>
-            <p>Click an option to select it. Your selected option will turn light green.
-            You can change your selection before clicking Continue.</p>
+            <p>Click an option to select it. You can change your selection before clicking Continue.</p>
         <p>Some choices compare two certain payments at different times.</p>
             <p>Click Continue when you are ready.</p>
         </div>
