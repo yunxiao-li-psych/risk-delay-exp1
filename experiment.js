@@ -17,8 +17,8 @@ let choiceNumber = 0;
 
 let probability; // The presented probability for each choice
 let delay_months; // The presented delay for each choice
-let riskyOnLeft;
-let soonerOnLeft; // For the attention check, a boolean value, whether the sooner option is on the left
+let riskyOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 1)[0]; // Randomise the position of the risky event
+let largerOnLeft; // For the attention check, a boolean value, whether the sooner option is on the left
 let selectedSide; // 'left' or 'right'; reset before each choice.
 let attentionCheckChoiceNumber; // The choice number of attention check
 let delay_levels = [3, 6, 12, 24, 48]
@@ -36,14 +36,12 @@ let p_hat_loss = new Array(5);
 const instruction_gain = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
-        <h2>Block 1</h2>
         <div style="text-align: left; width: 864px">
-            <p>The experiment consists of three blocks.
             In this block, you will choose between <br>
             <b>gaining</b> £${amount} with a probability immediately (otherwise £0)<br>
             or <b>gaining</b> £${amount} for certain in several months.</p>
             <p>Click an option to select it. Your selected option will turn light green.
-            You can change your selection before clicking Continue at the bottom right.</p>
+            You can change your selection before clicking Continue.</p>
         <p>Some choices compare two certain payments at different times.</p>
             <p>Click Continue when you are ready.</p>
         </div>
@@ -54,7 +52,8 @@ const instruction_gain = {
 // Show only a centered cross for two seconds; no response can end this trial.
 const fixation = {
     type: jsPsychHtmlKeyboardResponse,
-    stimulus: '<div class="fixation-cross">+</div>',
+    //stimulus: '<div class="fixation-cross">+</div>',
+    stimulus: '',
     choices: 'NO_KEYS',
     trial_duration: 1500,
     data: { task: 'fixation' }
@@ -79,7 +78,6 @@ const choice_gain = {
     type: jsPsychHtmlButtonResponse,
     stimulus: function () {
         delay_months = jsPsych.evaluateTimelineVariable('delay');
-        riskyOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 1)[0];
         probability = (lowerBound + upperBound) / 2;
 
         const riskyOption = `Gain £${amount} with ${Math.ceil(probability * 100)}% chance now`;
@@ -151,24 +149,25 @@ const attention_check_gain = {
     // and on_finish so this check never updates the bisection bounds or counter.
     ...choice_gain,
     stimulus: function () {
-        soonerOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 1)[0];
-        const soonerOption = `Gain £${amount} for certain in 3 months`;
-        const laterOption = `Gain £${amount} for certain in 6 months`;
+        largerOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 1)[0];
+        const largerOption = `Gain £${amount * 2} for certain in 6 months`;
+        const smallerOption = `Gain £${amount} for certain in 6 months`;
         return renderChoiceOptions(
-            soonerOnLeft ? soonerOption : laterOption,
-            soonerOnLeft ? laterOption : soonerOption
+            largerOnLeft ? largerOption : smallerOption,
+            largerOnLeft ? smallerOption : largerOption,
         );
     },
     on_finish: function (data) {
-        const choseSooner = (selectedSide === 'left') === soonerOnLeft;
+        const choseLarger = (selectedSide === 'left') === largerOnLeft;
         data.task = 'attention_check';
         data.amount = amount;
         data.delay_months = jsPsych.evaluateTimelineVariable('delay');
         data.before_choice_number = choiceNumber + 1;
-        data.sooner_side = soonerOnLeft ? 'left' : 'right';
+        data.larger_side = largerOnLeft ? 'left' : 'right';
         data.chosen_side = selectedSide;
-        data.chosen_delay_months = choseSooner ? 3 : 6;
-        data.attention_passed = choseSooner;
+        data.chosen_amount = choseLarger ? amount * 2 : amount;
+        data.attention_passed = choseLarger;
+        console.log('attention passed:', choseLarger);
     }
 };
 
@@ -249,13 +248,12 @@ var block_elicit_gain = {
 const instruction_loss = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
-        <h2>Block 2</h2>
         <div style="text-align: left; width: 864px">
-            <p>In the second block, you will choose between <br>
+            <p>In this block, you will choose between <br>
             <b>losing</b> £${amount} with a probability immediately (otherwise £0)<br>
             or <b>losing</b> £${amount} for certain in several months.</p>
             <p>Click an option to select it. Your selected option will turn light green.
-            You can change your selection before clicking Continue at the bottom right.</p>
+            You can change your selection before clicking Continue.</p>
         <p>Some choices compare two certain payments at different times.</p>
             <p>Click Continue when you are ready.</p>
         </div>
@@ -267,7 +265,6 @@ const choice_loss = {
     type: jsPsychHtmlButtonResponse,
     stimulus: function () {
         delay_months = jsPsych.evaluateTimelineVariable('delay');
-        riskyOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 1)[0];
         probability = (lowerBound + upperBound) / 2;
 
         const riskyOption = `Loss £${amount} with ${Math.ceil(probability * 100)}% chance now`;
@@ -339,24 +336,24 @@ const attention_check_loss = {
     // and on_finish so this check never updates the bisection bounds or counter.
     ...choice_loss,
     stimulus: function () {
-        soonerOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 1)[0];
-        const soonerOption = `Loss £${amount} for certain in 12 months`;
-        const laterOption = `Loss £${amount} for certain in 24 months`;
+        largerOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 1)[0];
+        const largerOption = `Loss £${amount * 2} for certain in 12 months`;
+        const smallerOption = `Loss £${amount} for certain in 12 months`;
         return renderChoiceOptions(
-            soonerOnLeft ? soonerOption : laterOption,
-            soonerOnLeft ? laterOption : soonerOption
+            largerOnLeft ? largerOption : smallerOption,
+            largerOnLeft ? smallerOption : largerOption,
         );
     },
     on_finish: function (data) {
-        const choseSooner = (selectedSide === 'left') === soonerOnLeft;
+        const choseLarger = (selectedSide === 'left') === largerOnLeft;
         data.task = 'attention_check';
-        data.amount = -1 * amount;
         data.delay_months = jsPsych.evaluateTimelineVariable('delay');
         data.before_choice_number = choiceNumber + 1;
-        data.sooner_side = soonerOnLeft ? 'left' : 'right';
+        data.larger_side = largerOnLeft ? 'left' : 'right';
         data.chosen_side = selectedSide;
-        data.chosen_delay_months = choseSooner ? 3 : 6;
-        data.attention_passed = choseSooner;
+        data.chosen_amount = choseLarger ? -1 * amount * 2 : -1 * amount;
+        data.attention_passed = 1 - choseLarger;
+        console.log('attention passed:', 1 - choseLarger);
     }
 };
 
@@ -409,10 +406,13 @@ var block_elicit_loss = {
     }]
 };
 
+var elicitation_process = {
+    timeline: jsPsych.randomization.shuffle([block_elicit_gain, block_elicit_loss]) // randomise the order of gain and loss
+}
+
 var instruction_emo = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
-    <h2>Block 3</h2>
     <div style = "text-align: left; width: 864px">
     <p>In this block, you will provide your emotional strength to risk and probability.</p>
     <p> Click Continue when you are ready.</p>
@@ -648,7 +648,7 @@ var emo_rel_delay_rating = {
                 name="rel_delay"
                 inputmode="decimal"
                 required
-                pattern="^(0|[1-9][0-9]*)(\.[0-9]+)?$"
+                pattern="^[1-9]\d*(\.\d+)?$"
                 title="Please enter a valid ratio."
                 style="width: 120px; font-size: 18px; padding: 5px;"
             >
@@ -727,7 +727,7 @@ var emo_rel_risk_rating = {
                 name="rel_risk"
                 inputmode="decimal"
                 required
-                pattern="^(0|[1-9][0-9]*)(\.[0-9]+)?$"
+                pattern="^[1-9]\d*(\.\d+)?$"
                 title="Please enter a valid ratio."
                 style="width: 120px; font-size: 18px; padding: 5px;"
             >
@@ -751,6 +751,7 @@ var emo_rel_risk = {
 };
 
 
-
-//jsPsych.run([instruction_gain, elicit_gain, instruction_loss, elicit_loss, instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss, emo_abs_risk_gain, emo_abs_risk_loss]);
-jsPsych.run([block_elicit_gain, block_elicit_loss])
+// Whole task
+jsPsych.run([elicitation_process, instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss, emo_abs_risk_gain, emo_abs_risk_loss, emo_rel_delay, emo_rel_risk])
+// // Emotional rating only
+// jsPsych.run([instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss, emo_abs_risk_gain, emo_abs_risk_loss, emo_rel_delay, emo_rel_risk])
