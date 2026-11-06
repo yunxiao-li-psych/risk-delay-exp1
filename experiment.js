@@ -1,9 +1,47 @@
+// Local previews download a CSV. Hosted runs use Pavlovia sessions and saving.
+const localPreview = window.location.protocol === 'file:'
+    || ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+let pavloviaFailed = false;
+
 const jsPsych = initJsPsych({
     on_finish: function () {
-        // Display the recorded trials so you can inspect the bisection steps.
-        jsPsych.data.get().localSave('csv', 'mydata.csv') // JUST FOR TESTING!!!!
+        if (pavloviaFailed) return;
+        if (localPreview) {
+            jsPsych.data.get().localSave('csv', `risk_delay_${participantId}.csv`);
+        }
+        jsPsych.getDisplayElement().innerHTML =
+            '<p>Thank you for taking part. The experiment is complete.</p>'
+            + '<p>You may now close this window.</p>';
     }
 });
+
+const participantId = new URLSearchParams(window.location.search).get('participant')
+    || jsPsych.randomization.randomID(12);
+jsPsych.data.addProperties({ participant_id: participantId });
+
+function handlePavloviaError(error) {
+    pavloviaFailed = true;
+    console.error('Pavlovia connection or saving error:', error);
+    // Stop the experiment instead of continuing after a failed connection/upload.
+    jsPsych.abortExperiment(
+        '<p>We could not connect to the experiment server or confirm that your data were saved.</p>'
+        + '<p>Please contact the researcher before closing this window.</p>'
+    );
+}
+
+const pavlovia_init = {
+    type: jsPsychPavlovia,
+    command: 'init',
+    participantId: participantId,
+    errorCallback: handlePavloviaError
+};
+
+const pavlovia_finish = {
+    type: jsPsychPavlovia,
+    command: 'finish',
+    participantId: participantId,
+    errorCallback: handlePavloviaError
+};
 
 // The constent values
 const amount = 100;
@@ -509,13 +547,15 @@ var emo_abs_risk_gain_choice = {
     type: jsPsychSurveyMultiChoice,
     questions: [
         {
-            prompt: `
+            prompt: function () {
+                return `
             <div style = "text-align: left; width: 864px">
             <p>Imagine that you will <b>gain</b> £${amount} with ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}% chance.</p>
             <p>If the chance of the event were ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}%, would the anticipation be psychologically 
             pleasurable or displeasurable? In other words, how would you feel before the chance is resolved?</p>
             </div>
-            `,
+            `;
+            },
             options: ['Like the feeling of waiting', 'Dislike the feeling of waiting'],
             name: "emo_abs_risk_gain_yesno",
             required: true
@@ -530,12 +570,14 @@ var emo_abs_risk_gain_choice = {
 
 var emo_abs_risk_gain_slider = {
     type: jsPsychHtmlSliderResponse,
-    stimulus: `
+    stimulus: function () {
+                return `
     <div style = "text-align: left; width: 864px">
     <p>Imagine that you will <b>gain</b> £${amount} with ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}% chance.</p>
     <p>How strongly would anticipating this event affect your feelings before the chance is resolved?</p>
     </div>
-    `,
+    `;
+            },
     labels: ['0 Not at all', '50 Strongly', '100 Extremely'],
     require_movement: true,
     on_finish: function (data) {
@@ -552,13 +594,15 @@ var emo_abs_risk_loss_choice = {
     type: jsPsychSurveyMultiChoice,
     questions: [
         {
-            prompt: `
+            prompt: function () {
+                return `
             <div style = "text-align: left; width: 864px">
             <p>Imagine that you will <b>lose</b> £${amount} with ${Math.ceil(p_hat_loss[rand_delay_idx] * 100)}% chance.</p>
             <p>If the chance of the event were ${Math.ceil(p_hat_loss[rand_delay_idx] * 100)}%, would the anticipation be psychologically 
             pleasurable or displeasurable? In other words, how would you feel before the chance is resolved?</p>
             </div>
-            `,
+            `;
+            },
             options: ['Like the feeling of waiting', 'Dislike the feeling of waiting'],
             name: "emo_abs_risk_loss_yesno",
             required: true
@@ -573,12 +617,14 @@ var emo_abs_risk_loss_choice = {
 
 var emo_abs_risk_loss_slider = {
     type: jsPsychHtmlSliderResponse,
-    stimulus: `
+    stimulus: function () {
+                return `
     <div style = "text-align: left; width: 864px">
     <p>Imagine that you will <b>lose</b> £${amount} with ${Math.ceil(p_hat_loss[rand_delay_idx] * 100)}% chance.</p>
     <p>How strongly would anticipating this event affect your feelings before the chance is resolved?</p>
     </div>
-    `,
+    `;
+            },
     labels: ['0 Not at all', '50 Strongly', '100 Extremely'],
     require_movement: true,
     on_finish: function (data) {
@@ -646,7 +692,7 @@ var emo_rel_delay_rating = {
                 name="rel_delay"
                 inputmode="decimal"
                 required
-                pattern="^[1-9]\d*(\.\d+)?$"
+                pattern="^[1-9][0-9]*([.][0-9]+)?$"
                 title="Please enter a valid ratio."
                 style="width: 120px; font-size: 18px; padding: 5px;"
             >
@@ -673,7 +719,8 @@ var emo_rel_risk_choice = {
     type: jsPsychSurveyMultiChoice,
     questions: [
         {
-            prompt: `
+            prompt: function () {
+                return `
             <div style = "text-align: left; width: 864px">
             <p>Imagine the following two events:</p>
             <ul>
@@ -683,7 +730,8 @@ var emo_rel_risk_choice = {
             <p>Thinking about how you would feel <b>when facing the uncertainty</b>, rather than when the outcome 
             actually occurs, which situation would evoke stronger feelings?</p>
             </div>
-            `,
+            `;
+            },
             options: [`The uncertainty of gaining £${amount}`, `The uncertainty of losing £${amount}`, 'Both situations would evoke equally strong feelings'],
             name: "emo_rel_risk_abc",
             required: true
@@ -725,7 +773,7 @@ var emo_rel_risk_rating = {
                 name="rel_risk"
                 inputmode="decimal"
                 required
-                pattern="^[1-9]\d*(\.\d+)?$"
+                pattern="^[1-9][0-9]*([.][0-9]+)?$"
                 title="Please enter a valid ratio."
                 style="width: 120px; font-size: 18px; padding: 5px;"
             >
@@ -755,6 +803,7 @@ let timeline = [elicitation_process,
     emo_abs_risk_gain, emo_abs_risk_loss,
     emo_rel_delay, emo_rel_risk];
 
-jsPsych.run(timeline)
+// Keep finish last: it uploads the completed CSV and closes the session.
+jsPsych.run(localPreview ? timeline : [pavlovia_init, ...timeline, pavlovia_finish]);
 
 // jsPsych.run([instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss, emo_abs_risk_gain, emo_abs_risk_loss, emo_rel_delay, emo_rel_risk])
