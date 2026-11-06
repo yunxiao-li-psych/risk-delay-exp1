@@ -54,7 +54,7 @@ const fixation = {
     //stimulus: '<div class="fixation-cross">+</div>',
     stimulus: '',
     choices: 'NO_KEYS',
-    trial_duration: 1500,
+    trial_duration: 1000,
     data: { task: 'fixation' }
 };
 
