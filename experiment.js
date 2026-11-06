@@ -750,6 +750,11 @@ var emo_rel_risk = {
 
 
 // Whole task
-jsPsych.run([elicitation_process, instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss, emo_abs_risk_gain, emo_abs_risk_loss, emo_rel_delay, emo_rel_risk])
-// // Emotional rating only
+let timeline = [elicitation_process,
+    instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss,
+    emo_abs_risk_gain, emo_abs_risk_loss,
+    emo_rel_delay, emo_rel_risk];
+
+jsPsych.run(timeline)
+
 // jsPsych.run([instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss, emo_abs_risk_gain, emo_abs_risk_loss, emo_rel_delay, emo_rel_risk])
