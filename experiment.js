@@ -353,12 +353,12 @@ const choice_loss = {
         data.risky_side = riskyOnLeft ? 'left' : 'right';
         data.chosen_side = choseLeft ? 'left' : 'right';
 
-        // Risky preferred: try a LOWER probability next time.
-        // Delayed preferred: try a HIGHER probability next time.
+        // Risky preferred: try a HIGHER probability next time.
+        // Delayed preferred: try a LOWER probability next time.
         if (choseRisky) {
-            upperBound = probability;
-        } else {
             lowerBound = probability;
+        } else {
+            upperBound = probability;
         }
 
         data.lower_after = lowerBound;
@@ -571,13 +571,13 @@ var emo_abs_risk_gain_choice = {
 var emo_abs_risk_gain_slider = {
     type: jsPsychHtmlSliderResponse,
     stimulus: function () {
-                return `
+        return `
     <div style = "text-align: left; width: 864px">
     <p>Imagine that you will <b>gain</b> £${amount} with ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}% chance.</p>
     <p>How strongly would anticipating this event affect your feelings before the chance is resolved?</p>
     </div>
     `;
-            },
+    },
     labels: ['0 Not at all', '50 Strongly', '100 Extremely'],
     require_movement: true,
     on_finish: function (data) {
@@ -618,13 +618,13 @@ var emo_abs_risk_loss_choice = {
 var emo_abs_risk_loss_slider = {
     type: jsPsychHtmlSliderResponse,
     stimulus: function () {
-                return `
+        return `
     <div style = "text-align: left; width: 864px">
     <p>Imagine that you will <b>lose</b> £${amount} with ${Math.ceil(p_hat_loss[rand_delay_idx] * 100)}% chance.</p>
     <p>How strongly would anticipating this event affect your feelings before the chance is resolved?</p>
     </div>
     `;
-            },
+    },
     labels: ['0 Not at all', '50 Strongly', '100 Extremely'],
     require_movement: true,
     on_finish: function (data) {
