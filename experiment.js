@@ -21,8 +21,8 @@ let riskyOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 
 let largerOnLeft; // For the attention check, a boolean value, whether the sooner option is on the left
 let selectedSide; // 'left' or 'right'; reset before each choice.
 let attentionCheckChoiceNumber; // The choice number of attention check
-let delay_levels = [3, 6, 12, 24, 48]
-let rand_delay_idx = Math.floor(Math.random() * 6) // Randomly select a delay for the emotional strength task
+let delay_levels = [3, 6, 12, 24, 48];
+let rand_delay_idx = 1; // Math.floor(Math.random() * 6) // Randomly select a delay for the emotional strength task
 
 let emo_rel_delay_stronger; // which domain do people have a stronger emotion in gain or loss
 let emo_rel_risk_stronger;
@@ -236,8 +236,8 @@ var block_elicit_gain = {
         timeline: [bisec_one_pair_gain],
         timeline_variables: [
             { delay: 3 },
-            { delay: 6 }
-            // { delay: 12 },
+            { delay: 6 },
+            { delay: 12 }
             // { delay: 24 },
             // { delay: 48 }
         ]
