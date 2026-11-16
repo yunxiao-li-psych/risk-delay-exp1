@@ -621,6 +621,7 @@ var emo_abs_delay_gain_slider = {
     </div>
     `,
     labels: ['0 Not at all', '50 Moderately', '100 Extremely'],
+    slider_start: 0,
     require_movement: true,
     on_finish: function (data) {
         data.task = 'emo_abs_delay_gain_slider'
@@ -664,6 +665,7 @@ var emo_abs_delay_loss_slider = {
     </div>
     `,
     labels: ['0 Not at all', '50 Moderately', '100 Extremely'],
+    slider_start: 0,
     require_movement: true,
     on_finish: function (data) {
         data.task = 'emo_abs_delay_loss_slider'
@@ -712,6 +714,7 @@ var emo_abs_risk_gain_slider = {
     },
     labels: ['0 Not at all', '50 Moderately', '100 Extremely'],
     require_movement: true,
+    slider_start: 0,
     on_finish: function (data) {
         data.task = 'emo_abs_risk_gain_slider'
     }
@@ -758,6 +761,7 @@ var emo_abs_risk_loss_slider = {
     `;
     },
     labels: ['0 Not at all', '50 Moderately', '100 Extremely'],
+    slider_start: 0,
     require_movement: true,
     on_finish: function (data) {
         data.task = 'emo_abs_risk_loss_slider'
