@@ -71,6 +71,59 @@ let p_hat_gain = new Array(5);
 let elicit_idx_loss = 0;
 let p_hat_loss = new Array(5);
 
+
+const information_sheet = {
+    type: jsPsychHtmlButtonResponse,
+    stimulus: `
+    <div style="text-align: left; width: 864px">
+    <p><b>Study title</b>: Exchanging Risk and Delay in Gains and Losses</p>
+    <p><b>Investigators</b>: Yun-Xiao Li (yun-xiao.li@warwick.ac.uk)</p>
+    
+    <p>Welcome and thank you for your interest in this research study!
+    The project aims to investigate how people exchange risk and delay in gains and losses, and how people emotionally respond to risk and delay in gains and losses.
+    The experiment is going to take about 15 minutes.</p>
+
+    <p>The research is funded by Open Research Area for the Social Sciences.</p>
+
+    <p>Your participation is completely voluntary. You can withdraw at any time, and for any reason, simply by closing your browser.</p>
+
+    <p>No identifiable data will be collected from you as part of this study.
+    This means that once your responses have been submitted to the research team, it will not be possible to withdraw this data as your individual responses cannot be identified.</p>
+
+    <p>Data will be securely stored on University of Warwick computers and will be processed only for the purpose of scientific analysis.
+    Access to the data will be restricted to the investigators listed above.
+    Summaries may be presented at conferences and included in scientific publications.
+    Data will be reviewed on completion of the research, in line with the University of Warwick data retention policy.</p>
+
+    <p>Please refer to the University of Warwick Research Privacy Notice
+    which is available here: https://warwick.ac.uk/services/idc/dataprotection/privacynotices/researchprivacynotice
+    or by contacting the Information and Data Compliance Team at infocompliance@warwick.ac.uk. </p>
+
+    <p>This study has been reviewed and given favourable opinion by the University of Warwick’s Humanities and Social Sciences Research Ethics Committee (HSSREC).
+    If you require further information, please contact Yun-Xiao Li (yun-xiao.li@warwick.ac.uk).</p>
+
+    <p>Who should I contact if I wish to make a complaint?<br>
+    Any complaint should be addressed to the person below, who is a senior University of Warwick official entirely independent of this study:<br>
+    Head of Research Governance<br>
+    Research & Impact Services<br>
+    University House<br>
+    University of Warwick<br>
+    Coventry<br>
+    CV4 8UW<br>
+    Email: researchgovernance@warwick.ac.uk<br>
+    Tel: 02476 575733
+    </p>
+
+    <p>If you wish to raise a complaint on how we have handled your personal data, you can contact our Data Protection Officer who will investigate the matter: DPO@warwick.ac.uk.</p>
+    <p>If you are not satisfied with our response or believe we are processing your personal data in a way that is not lawful you can complain to the Information Commissioner’s Office (ICO).</p>
+    <p>Thank you for taking the time to read this concise Participant Information Leaflet.</p>
+
+    </div>
+    `,
+    choices: ['Continue']
+}
+
+
 const instruction_gain = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
@@ -796,7 +849,7 @@ var emo_rel_risk = {
 
 
 // Whole task
-let timeline = [elicitation_process,
+let timeline = [information_sheet, elicitation_process,
     instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss,
     emo_abs_risk_gain, emo_abs_risk_loss,
     emo_rel_delay, emo_rel_risk];
