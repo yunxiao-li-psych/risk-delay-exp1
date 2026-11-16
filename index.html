@@ -15,6 +15,36 @@
     <script src="jspsych/plugin-survey-html-form.js"></script>
     <link href="jspsych/jspsych.css" rel="stylesheet" type="text/css" />
     <style>
+        .demographic-questions {
+            width: min(640px, 90vw);
+            margin: 24px auto;
+            text-align: left;
+        }
+
+        .demographic-questions fieldset {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .demographic-questions legend {
+            font-weight: bold;
+        }
+
+        .demographic-questions label {
+            display: block;
+            margin: 10px 0;
+        }
+
+        .demographic-questions input[type="text"],
+        .demographic-questions input[type="number"] {
+            box-sizing: border-box;
+            max-width: 100%;
+            font: inherit;
+            padding: 6px;
+        }
+
         .fixation-cross {
             position: fixed;
             top: 50%;

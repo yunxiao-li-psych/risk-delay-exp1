@@ -144,6 +144,67 @@ const information_sheet = {
 }
 
 
+const demographics = {
+    type: jsPsychSurveyHtmlForm,
+    preamble: `
+        <h2>About you</h2>
+        <p>These questions help us describe who took part in the study.</p>
+        <p>Both questions are optional. You can leave either unanswered or choose
+        “Prefer not to say” and still take part.</p>
+    `,
+    html: `
+        <div class="demographic-questions">
+            <fieldset>
+                <legend>How do you describe your gender? (Optional)</legend>
+                <label><input type="radio" name="gender" value="woman"> Woman</label>
+                <label><input type="radio" name="gender" value="man"> Man</label>
+                <label><input type="radio" name="gender" value="non_binary"> Non-binary</label>
+                <label><input type="radio" name="gender" value="self_described"> I prefer to self-describe</label>
+                <label for="gender-description">Your description (optional)</label>
+                <input type="text" id="gender-description" name="gender_description"
+                    maxlength="100" autocomplete="off" disabled>
+                <label><input type="radio" name="gender" value="prefer_not_to_say"> Prefer not to say</label>
+            </fieldset>
+            <fieldset>
+                <legend>What is your age in years? (Optional)</legend>
+                <label for="demographic-age">Age in completed years</label>
+                <input type="number" id="demographic-age" name="age" min="0" step="1"
+                    inputmode="numeric" autocomplete="off">
+                <label><input type="checkbox" id="age-withheld" name="age_withheld"
+                    value="yes"> Prefer not to say</label>
+            </fieldset>
+        </div>
+    `,
+    button_label: 'Continue',
+    on_load: function () {
+        const display = jsPsych.getDisplayElement();
+        const description = display.querySelector('#gender-description');
+        display.querySelectorAll('input[name="gender"]').forEach(function (option) {
+            option.addEventListener('change', function () {
+                description.disabled = option.value !== 'self_described';
+                // Do not retain text after someone changes to another option.
+                if (description.disabled) description.value = '';
+            });
+        });
+        const age = display.querySelector('#demographic-age');
+        const withheld = display.querySelector('#age-withheld');
+        withheld.addEventListener('change', function () {
+            age.disabled = withheld.checked;
+            if (withheld.checked) age.value = '';
+        });
+    },
+    on_finish: function (data) {
+        const response = data.response;
+        data.task = 'demographics';
+        data.gender = response.gender || null;
+        data.gender_description = response.gender === 'self_described'
+            ? (response.gender_description || '').trim() || null : null;
+        data.age_withheld = response.age_withheld === 'yes';
+        // Blank or withheld ages remain missing, rather than being converted to zero.
+        data.age = data.age_withheld || !response.age ? null : Number(response.age);
+    }
+};
+
 const instruction_gain = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
@@ -869,7 +930,7 @@ var emo_rel_risk = {
 
 
 // Whole task
-let timeline = [elicitation_process,
+let timeline = [demographics, elicitation_process,
     instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss,
     emo_abs_risk_gain, emo_abs_risk_loss,
     emo_rel_delay, emo_rel_risk];
