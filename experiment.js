@@ -75,12 +75,11 @@ const instruction_gain = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
         <div style="text-align: left; width: 864px">
-            In this block, you will choose between <br>
-            <b>gaining</b> £${amount} with a probability immediately (otherwise £0)<br>
-            or <b>gaining</b> £${amount} for certain in several months.</p>
-            <p>Click an option to select it. You can change your selection before clicking Continue.</p>
+        <p>In this block, you will choose between a chance of <b>receiving</b> £${amount} now (and £0 otherwise)
+        and <b>receiving</b> £${amount} for certain after a delay of several months.</p>
+        <p>Click an option to select it. You can change your selection before clicking Continue.</p>
         <p>Some choices compare two certain payments at different times.</p>
-            <p>Click Continue when you are ready.</p>
+        <p>Click Continue when you are ready.</p>
         </div>
     `,
     choices: ['Continue']
@@ -117,8 +116,8 @@ const choice_gain = {
         delay_months = jsPsych.evaluateTimelineVariable('delay');
         probability = (lowerBound + upperBound) / 2;
 
-        const riskyOption = `Gain £${amount} with ${Math.ceil(probability * 100)}% chance now`;
-        const delayedOption = `Gain £${amount} for certain in ${delay_months} months`;
+        const riskyOption = `Receive £${amount} with ${Math.ceil(probability * 100)}% chance now`;
+        const delayedOption = `Receive £${amount} for certain in ${delay_months} months`;
 
         return renderChoiceOptions(
             riskyOnLeft ? riskyOption : delayedOption,
@@ -187,8 +186,8 @@ const attention_check_gain = {
     ...choice_gain,
     stimulus: function () {
         largerOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 1)[0];
-        const largerOption = `Gain £${amount * 2} for certain in 6 months`;
-        const smallerOption = `Gain £${amount} for certain in 6 months`;
+        const largerOption = `Receive £${amount * 2} for certain in 6 months`;
+        const smallerOption = `Receive £${amount} for certain in 6 months`;
         return renderChoiceOptions(
             largerOnLeft ? largerOption : smallerOption,
             largerOnLeft ? smallerOption : largerOption,
@@ -286,9 +285,8 @@ const instruction_loss = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
         <div style="text-align: left; width: 864px">
-            <p>In this block, you will choose between <br>
-            <b>losing</b> £${amount} with a probability immediately (otherwise £0)<br>
-            or <b>losing</b> £${amount} for certain in several months.</p>
+            <p>In this block, you will choose between a chance of <b>losing</b> £${amount} now (and £0 otherwise)
+            and <b>losing</b> £${amount} for certain after a delay of several months.</p>
             <p>Click an option to select it. You can change your selection before clicking Continue.</p>
         <p>Some choices compare two certain payments at different times.</p>
             <p>Click Continue when you are ready.</p>
@@ -303,8 +301,8 @@ const choice_loss = {
         delay_months = jsPsych.evaluateTimelineVariable('delay');
         probability = (lowerBound + upperBound) / 2;
 
-        const riskyOption = `Loss £${amount} with ${Math.ceil(probability * 100)}% chance now`;
-        const delayedOption = `Loss £${amount} for certain in ${delay_months} months`;
+        const riskyOption = `Lose £${amount} with ${Math.ceil(probability * 100)}% chance now`;
+        const delayedOption = `Lose £${amount} for certain in ${delay_months} months`;
 
         return renderChoiceOptions(
             riskyOnLeft ? riskyOption : delayedOption,
@@ -373,8 +371,8 @@ const attention_check_loss = {
     ...choice_loss,
     stimulus: function () {
         largerOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 1)[0];
-        const largerOption = `Loss £${amount * 2} for certain in 12 months`;
-        const smallerOption = `Loss £${amount} for certain in 12 months`;
+        const largerOption = `Lose £${amount * 2} for certain in 12 months`;
+        const smallerOption = `Lose £${amount} for certain in 12 months`;
         return renderChoiceOptions(
             largerOnLeft ? largerOption : smallerOption,
             largerOnLeft ? smallerOption : largerOption,
@@ -463,7 +461,7 @@ var emo_abs_delay_gain_choice = {
         {
             prompt: `
             <div style = "text-align: left; width: 864px">
-            <p>Imagine that you will definitely <b>gain</b> £${amount} in ${delay_levels[rand_delay_idx]} months.</p>
+            <p>Imagine <b>receiving</b> £${amount}.</p>
             <p>If this event were ${delay_levels[rand_delay_idx]} months away, would the anticipation be psychologically 
             pleasurable or displeasurable? In other words, how would you feel while waiting for it?</p>
             </div>
@@ -484,11 +482,11 @@ var emo_abs_delay_gain_slider = {
     type: jsPsychHtmlSliderResponse,
     stimulus: `
     <div style = "text-align: left; width: 864px">
-    <p>Imagine that you will definitely <b>gain</b> £${amount} in ${delay_levels[rand_delay_idx]} months.</p>
-    <p>How strongly would anticipating this event affect your feelings while waiting for the event?</p>
+    <p>Imagine <b>receiving</b> £${amount}.</p>
+    <p>If this event were ${delay_levels[rand_delay_idx]} months away, how strongly would anticipating this event affect your feelings while waiting for the event?</p>
     </div>
     `,
-    labels: ['0 Not at all', '50 Strongly', '100 Extremely'],
+    labels: ['0 Not at all', '50 Moderately', '100 Extremely'],
     require_movement: true,
     on_finish: function (data) {
         data.task = 'emo_abs_delay_gain_slider'
@@ -506,7 +504,7 @@ var emo_abs_delay_loss_choice = {
         {
             prompt: `
             <div style = "text-align: left; width: 864px">
-            <p>Imagine that you will definitely <b>lose</b> £${amount} in ${delay_levels[rand_delay_idx]} months.</p>
+            <p>Imagine <b>losing</b> £${amount}.</p>
             <p>If this event were ${delay_levels[rand_delay_idx]} months away, would the anticipation be psychologically 
             pleasurable or displeasurable? In other words, how would you feel while waiting for it?</p>
             </div>
@@ -527,11 +525,11 @@ var emo_abs_delay_loss_slider = {
     type: jsPsychHtmlSliderResponse,
     stimulus: `
     <div style = "text-align: left; width: 864px">
-    <p>Imagine that you will definitely <b>lose</b> £${amount} in ${delay_levels[rand_delay_idx]} months.</p>
-    <p>How strongly would anticipating this event affect your feelings while waiting for the event?</p>
+    <p>Imagine <b>losing</b> £${amount}.</p>
+    <p>If this event were ${delay_levels[rand_delay_idx]} months away, how strongly would anticipating this event affect your feelings while waiting for the event?</p>
     </div>
     `,
-    labels: ['0 Not at all', '50 Strongly', '100 Extremely'],
+    labels: ['0 Not at all', '50 Moderately', '100 Extremely'],
     require_movement: true,
     on_finish: function (data) {
         data.task = 'emo_abs_delay_loss_slider'
@@ -550,7 +548,7 @@ var emo_abs_risk_gain_choice = {
             prompt: function () {
                 return `
             <div style = "text-align: left; width: 864px">
-            <p>Imagine that you will <b>gain</b> £${amount} with ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}% chance.</p>
+            <p>Imagine <b>receiving</b> £${amount}.</p>
             <p>If the chance of the event were ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}%, would the anticipation be psychologically 
             pleasurable or displeasurable? In other words, how would you feel before the chance is resolved?</p>
             </div>
@@ -573,12 +571,12 @@ var emo_abs_risk_gain_slider = {
     stimulus: function () {
         return `
     <div style = "text-align: left; width: 864px">
-    <p>Imagine that you will <b>gain</b> £${amount} with ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}% chance.</p>
-    <p>How strongly would anticipating this event affect your feelings before the chance is resolved?</p>
+    <p>Imagine <b>receiving</b> £${amount}.</p>
+    <p>If the chance of the event were ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}%, how strongly would anticipating this event affect your feelings before the chance is resolved?</p>
     </div>
     `;
     },
-    labels: ['0 Not at all', '50 Strongly', '100 Extremely'],
+    labels: ['0 Not at all', '50 Moderately', '100 Extremely'],
     require_movement: true,
     on_finish: function (data) {
         data.task = 'emo_abs_risk_gain_slider'
@@ -597,7 +595,7 @@ var emo_abs_risk_loss_choice = {
             prompt: function () {
                 return `
             <div style = "text-align: left; width: 864px">
-            <p>Imagine that you will <b>lose</b> £${amount} with ${Math.ceil(p_hat_loss[rand_delay_idx] * 100)}% chance.</p>
+            <p>Imagine <b>losing</b> £${amount}.</p>
             <p>If the chance of the event were ${Math.ceil(p_hat_loss[rand_delay_idx] * 100)}%, would the anticipation be psychologically 
             pleasurable or displeasurable? In other words, how would you feel before the chance is resolved?</p>
             </div>
@@ -620,12 +618,12 @@ var emo_abs_risk_loss_slider = {
     stimulus: function () {
         return `
     <div style = "text-align: left; width: 864px">
-    <p>Imagine that you will <b>lose</b> £${amount} with ${Math.ceil(p_hat_loss[rand_delay_idx] * 100)}% chance.</p>
-    <p>How strongly would anticipating this event affect your feelings before the chance is resolved?</p>
+    <p>Imagine <b>losing</b> £${amount}.</p>
+    <p>If the chance of the event were ${Math.ceil(p_hat_loss[rand_delay_idx] * 100)}%, how strongly would anticipating this event affect your feelings before the chance is resolved?</p>
     </div>
     `;
     },
-    labels: ['0 Not at all', '50 Strongly', '100 Extremely'],
+    labels: ['0 Not at all', '50 Moderately', '100 Extremely'],
     require_movement: true,
     on_finish: function (data) {
         data.task = 'emo_abs_risk_loss_slider'
