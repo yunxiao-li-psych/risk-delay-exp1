@@ -780,7 +780,7 @@ var emo_rel_delay_choice = {
             <div style = "text-align: left; width: 864px">
             <p>Imagine the following two events:</p>
             <ul>
-                <li>You will gain £${amount} in ${delay_levels[rand_delay_idx]} months.</li>
+                <li>You will receive £${amount} in ${delay_levels[rand_delay_idx]} months.</li>
                 <li>You will lose £${amount}  in ${delay_levels[rand_delay_idx]} months. </li>
             </ul>
             <p>Thinking about how you would feel <b>during the waiting</b>, rather than when the outcome 
@@ -860,7 +860,7 @@ var emo_rel_risk_choice = {
             <div style = "text-align: left; width: 864px">
             <p>Imagine the following two events:</p>
             <ul>
-                <li>You will gain £${amount} with ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}% chance.</li>
+                <li>You will receive £${amount} with ${Math.ceil(p_hat_gain[rand_delay_idx] * 100)}% chance.</li>
                 <li>You will lose £${amount} with ${Math.ceil(p_hat_loss[rand_delay_idx] * 100)}% chance.</li>
             </ul>
             <p>Thinking about how you would feel <b>when facing the uncertainty</b>, rather than when the outcome 
