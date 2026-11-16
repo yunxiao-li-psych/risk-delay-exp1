@@ -2,10 +2,16 @@
 const localPreview = window.location.protocol === 'file:'
     || ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 let pavloviaFailed = false;
+let consentGiven = false;
 
 const jsPsych = initJsPsych({
     on_finish: function () {
         if (pavloviaFailed) return;
+        if (!consentGiven) {
+            jsPsych.getDisplayElement().innerHTML =
+                '<p>Thank you for your time.</p><p>You may now close this window.</p>';
+            return;
+        }
         if (localPreview) {
             jsPsych.data.get().localSave('csv', `risk_delay_${participantId}.csv`);
         }
@@ -73,8 +79,8 @@ let p_hat_loss = new Array(5);
 
 
 const information_sheet = {
-    type: jsPsychHtmlButtonResponse,
-    stimulus: `
+    type: jsPsychSurveyMultiChoice,
+    preamble: `
     <div style="text-align: left; width: 864px">
     <p><b>Study title</b>: Exchanging Risk and Delay in Gains and Losses</p>
     <p><b>Investigators</b>: Yun-Xiao Li (yun-xiao.li@warwick.ac.uk)</p>
@@ -120,7 +126,21 @@ const information_sheet = {
 
     </div>
     `,
-    choices: ['Continue']
+    questions: [{
+        prompt: 'I have read the above and',
+        options: [
+            'I consent to take part in this study',
+            'I do not wish to participate'
+        ],
+        name: 'consent',
+        required: true
+    }],
+    button_label: 'Continue',
+    on_finish: function (data) {
+        consentGiven = data.response.consent === 'I consent to take part in this study';
+        data.task = 'consent';
+        data.consent_given = consentGiven;
+    }
 }
 
 
@@ -849,12 +869,19 @@ var emo_rel_risk = {
 
 
 // Whole task
-let timeline = [information_sheet, elicitation_process,
+let timeline = [elicitation_process,
     instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss,
     emo_abs_risk_gain, emo_abs_risk_loss,
     emo_rel_delay, emo_rel_risk];
 
-// Keep finish last: it uploads the completed CSV and closes the session.
-jsPsych.run(localPreview ? timeline : [pavlovia_init, ...timeline, pavlovia_finish]);
+// Ask for consent before opening a Pavlovia session. Declining skips the whole
+// study and reaches the thank-you page without uploading or downloading data.
+const consented_study = {
+    // Keep finish last: it uploads the completed CSV and closes the session.
+    timeline: localPreview ? timeline : [pavlovia_init, ...timeline, pavlovia_finish],
+    conditional_function: function () {
+        return consentGiven;
+    }
+};
 
-// jsPsych.run([instruction_emo, emo_abs_delay_gain, emo_abs_delay_loss, emo_abs_risk_gain, emo_abs_risk_loss, emo_rel_delay, emo_rel_risk])
+jsPsych.run([information_sheet, consented_study]);
