@@ -275,9 +275,9 @@ var block_elicit_gain = {
         timeline_variables: [
             { delay: 3 },
             { delay: 6 },
-            { delay: 12 }
-            // { delay: 24 },
-            // { delay: 48 }
+            { delay: 12 },
+            { delay: 24 },
+            { delay: 48 }
         ]
     }]
 };
@@ -435,9 +435,9 @@ var block_elicit_loss = {
         timeline_variables: [
             { delay: 3 },
             { delay: 6 },
-            { delay: 12 }
-            // { delay: 24 },
-            // { delay: 48 }
+            { delay: 12 },
+            { delay: 24 },
+            { delay: 48 }
         ]
     }]
 };
