@@ -13,7 +13,7 @@ const jsPsych = initJsPsych({
             return;
         }
         if (localPreview) {
-            jsPsych.data.get().localSave('csv', `risk_delay_${participantId}.csv`);
+            jsPsych.data.get().localSave('csv', `risk_delay_${participantId}_piloting.csv`);
         }
         jsPsych.getDisplayElement().innerHTML =
             '<p>Thank you for taking part. The experiment is complete.</p>'
@@ -31,7 +31,7 @@ function handlePavloviaError(error) {
     // Stop the experiment instead of continuing after a failed connection/upload.
     jsPsych.abortExperiment(
         '<p>We could not connect to the experiment server or confirm that your data were saved.</p>'
-        + '<p>Please contact the researcher before closing this window.</p>'
+        + '<p>Please contact Yun-Xiao Li (yun-xiao.li@warwick.ac.uk) before closing this window.</p>'
     );
 }
 
@@ -89,7 +89,7 @@ const information_sheet = {
     The project aims to investigate how people exchange risk and delay in gains and losses, and how people emotionally respond to risk and delay in gains and losses.
     The experiment is going to take about 15 minutes.</p>
 
-    <p>The research is funded by Open Research Area for the Social Sciences.</p>
+    <p>The research is funded by Economic and Social Research Council (ESRC).</p>
 
     <p>Your participation is completely voluntary. You can withdraw at any time, and for any reason, simply by closing your browser.</p>
 
