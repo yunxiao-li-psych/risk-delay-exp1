@@ -11,10 +11,22 @@
     <script src="jspsych/plugin-html-button-response.js"></script>
     <script src="jspsych/plugin-html-keyboard-response.js"></script>
     <script src="jspsych/plugin-survey-multi-choice.js"></script>
-    <script src="jspsych/plugin-html-slider-response.js"></script>
+    <script src="https://unpkg.com/@jspsych-contrib/plugin-survey-slider@2.0.0"></script>
     <script src="jspsych/plugin-survey-html-form.js"></script>
     <link href="jspsych/jspsych.css" rel="stylesheet" type="text/css" />
     <style>
+        .emo-text {
+            display: block;
+            /* Centre the text even when it is wider than the slider container. */
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-inline: 0;
+            text-align: left;
+            width: 864px;
+            max-width: calc(100vw - 32px);
+        }
+
         .demographic-questions {
             width: min(640px, 90vw);
             margin: 24px auto;
