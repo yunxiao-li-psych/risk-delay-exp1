@@ -209,11 +209,16 @@ const instruction_gain = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
         <div style="text-align: left; width: 864px">
-        <p>In this block, you will choose between a chance of <b>receiving</b> £${amount} now (and £0 otherwise)
-        and <b>receiving</b> £${amount} for certain after a delay of several months.</p>
-        <p>Click an option to select it. You can change your selection before clicking Continue.</p>
-        <p>Some choices compare two certain payments at different times.</p>
-        <p>Click Continue when you are ready.</p>
+        <p>In this session, you will choose between a chance of receiving £100 now (and £0 otherwise)
+        and receiving £100 for certain after a delay of several months.</p>
+        <p>For example, you might see these two options.</p>
+        <ul>
+            <li><b>Receive £100 with a 50% chance now.</b> This means you have a 50% chance of receiving £100 now and a 50% chance of receiving £0.</li>
+            <li><b>Receive £100 for certain in 6 months.</b> This means you would definitely receive £100 in 6 months.
+        </ul>
+        <p>The chance of receiving £100 now and the length of the delay may vary from one choice to the next.</p>
+        <p>For each choice, click the option you prefer. You can change your selection before clicking Continue.</p>
+        <p>Click Continue when you are ready to begin.</p>
         </div>
     `,
     choices: ['Continue']
@@ -419,11 +424,16 @@ const instruction_loss = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
         <div style="text-align: left; width: 864px">
-            <p>In this block, you will choose between a chance of <b>losing</b> £${amount} now (and £0 otherwise)
-            and <b>losing</b> £${amount} for certain after a delay of several months.</p>
-            <p>Click an option to select it. You can change your selection before clicking Continue.</p>
-        <p>Some choices compare two certain payments at different times.</p>
-            <p>Click Continue when you are ready.</p>
+            <p>In this session, you will choose between a chance of losing £100 now (and £0 otherwise)
+            and losing £100 for certain after a delay of several months.</p>
+            <p>For example, you might see these two options.</p>
+            <ul>
+                <li><b>Lose £100 with a 50% chance now.</b> This means you have a 50% chance of losing £100 now and a 50% chance of losing £0.</li>
+                <li><b>Lose £100 for certain in 6 months.</b> This means you would definitely lose £100 in 6 months.</li>
+            </ul>
+            <p>The chance of losing £100 now and the length of the delay may vary from one choice to the next.</p>
+            <p>For each choice, click the option you prefer. You can change your selection before clicking Continue.</p>
+            <p>Click Continue when you are ready to begin.</p>
         </div>
     `,
     choices: ['Continue']
@@ -582,8 +592,13 @@ var instruction_emo = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
     <div style = "text-align: left; width: 864px">
-    <p>In this block, you will provide your emotional strength to risk and probability.</p>
-    <p> Click Continue when you are ready.</p>
+    <p>In this session, you will read several short scenarios involving risk or delay.
+    As you read each one, imagine yourself in that situation and pay attention to how you feel right now as you think about it.</p>
+    <p>For each scenario, you will rate the strength of your <b>positive feelings</b> and <b>negative feelings</b> separately.
+    Each scale runs from <b>0 (none at all)</b> to <b>100 (extremely strong)</b>.</p>
+    <p>You may feel both kinds of feelings, just one, or neither. Give each rating based on what you feel.
+    If a type of feeling is absent, select 0 for that scale.</p>
+    <p> Click Continue when you are ready to begin.</p>
     </div>
     `,
     choices: ['Continue']
