@@ -83,11 +83,18 @@ const information_sheet = {
     preamble: `
     <div style="text-align: left; width: 864px">
     <p><b>Study title</b>: Exchanging Risk and Delay in Gains and Losses</p>
-    <p><b>Investigators</b>: Yun-Xiao Li (yun-xiao.li@warwick.ac.uk)</p>
+    <p><b>Investigators</b>:<br>
+    Yun-Xiao Li<br>
+    Emmanouil Konstantinidis<br>
+    Daniel Read<br>
+    Chris Dawson<br>
+    Sam Johnson<br>
+    Mohammed Abdellaoui<br>
+</p>
     
     <p>Welcome and thank you for your interest in this research study!
-    The project aims to investigate how people exchange risk and delay in gains and losses, and how people emotionally respond to risk and delay in gains and losses.
-    The experiment is going to take about 15 minutes.</p>
+    The project aims to investigate how people make decisions involving risk and delay, and how people emotionally respond to risk and delay in gains and losses.
+    All monetary outcomes used in this experiment are imaginary. The experiment is going to take about 15 minutes.</p>
 
     <p>The research is funded by Economic and Social Research Council (ESRC).</p>
 
@@ -237,7 +244,7 @@ const fixation = {
 // Both normal choices and attention checks use the same clickable layout.
 function renderChoiceOptions(leftOption, rightOption) {
     return `
-        <p>Select the box matching your preference.</p>
+        <p>Select the option that you prefer.</p>
         <div class="choice-options">
             <button type="button" class="choice-option" data-side="left" aria-pressed="false">
                 ${leftOption}
