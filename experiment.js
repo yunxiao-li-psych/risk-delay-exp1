@@ -223,12 +223,15 @@ const instruction_gain = {
             <li><b>Receive £100 with a 50% chance now.</b> This means you have a 50% chance of receiving £100 now and a 50% chance of receiving £0.</li>
             <li><b>Receive £100 for certain in 6 months.</b> This means you would definitely receive £100 in 6 months.
         </ul>
-        <p>The chance of receiving £100 now and the length of the delay may vary from one choice to the next.</p>
+        <p>You’ll make several sets of choices.
+        Within a set, the computer may use your previous choice to adjust the next pair of options.
+        Some screens may look almost identical, so read both options each time and decide which you prefer based on what is shown.</p>
         <p>For each choice, click the option you prefer. You can change your selection before clicking Continue.</p>
         <p>Click Continue when you are ready to begin.</p>
         </div>
     `,
-    choices: ['Continue']
+    choices: ['Continue'],
+    enable_button_after: 10000
 };
 
 // Show only a centered cross for two seconds; no response can end this trial.
@@ -413,12 +416,15 @@ const instruction_loss = {
                 <li><b>Lose £100 with a 50% chance now.</b> This means you have a 50% chance of losing £100 now and a 50% chance of losing £0.</li>
                 <li><b>Lose £100 for certain in 6 months.</b> This means you would definitely lose £100 in 6 months.</li>
             </ul>
-            <p>The chance of losing £100 now and the length of the delay may vary from one choice to the next.</p>
+            <p>You’ll make several sets of choices.
+            Within a set, the computer may use your previous choice to adjust the next pair of options.
+            Some screens may look almost identical, so read both options each time and decide which you prefer based on what is shown.</p>
             <p>For each choice, click the option you prefer. You can change your selection before clicking Continue.</p>
             <p>Click Continue when you are ready to begin.</p>
         </div>
     `,
-    choices: ['Continue']
+    choices: ['Continue'],
+    enable_button_after: 10000
 };
 
 const choice_loss = {
