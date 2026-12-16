@@ -591,14 +591,15 @@ var instruction_emo = {
     <div style = "text-align: left; width: 864px">
     <p>In this session, you will read several short scenarios involving risk or delay.
     As you read each one, imagine yourself in that situation and pay attention to how you feel right now as you think about it.</p>
-    <p>For each scenario, you will rate the strength of your <b>positive feelings</b> and <b>negative feelings</b> separately.
+    <p>For each scenario, you will use sliders to rate the strength of your <b>positive feelings</b> and <b>negative feelings</b> separately.
     Each scale runs from <b>0 (none at all)</b> to <b>100 (extremely strong)</b>.</p>
     <p>You may feel both kinds of feelings, just one, or neither. Give each rating based on what you feel.
     If a type of feeling is absent, select 0 for that scale.</p>
     <p> Click Continue when you are ready to begin.</p>
     </div>
     `,
-    choices: ['Continue']
+    choices: ['Continue'],
+    enable_button_after: 10000
 };
 
 
@@ -607,7 +608,7 @@ var emo_gain_risk = {
     preamble: `<span class="emo-text">Imagine the following situation. There is a <b>50% chance you will receive £100 now</b> (otherwise nothing). You are about to find out the result.</span>`,
     questions: [
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>positive feelings</b> you have?</span>`,
+            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>positive feelings</b> you have? Use the slider to rate your feelings.</span>`,
             name: "gain_risk_pos",
             ticks: ["0 no positive feelings", "100 extremely strong positive feelings"],
             min: 0,
@@ -617,7 +618,7 @@ var emo_gain_risk = {
             required: true
         },
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>negative feelings</b> you have?</span>`,
+            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>negative feelings</b> you have? Use the slider to rate your feelings.</span>`,
             name: "gain_risk_neg",
             ticks: ["0 no negative feelings", "100 extremely strong negative feelings"],
             min: 0,
@@ -638,7 +639,7 @@ var emo_loss_risk = {
     preamble: `<span class="emo-text">Imagine the following situation. There is a <b>50% chance you will lose £100 now</b> (otherwise nothing). You are about to find out the result.</span>`,
     questions: [
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>positive feelings</b> you have?</span>`,
+            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>positive feelings</b> you have? Use the slider to rate your feelings.</span>`,
             name: "loss_risk_pos",
             ticks: ["0 no positive feelings", "100 extremely strong positive feelings"],
             min: 0,
@@ -648,7 +649,7 @@ var emo_loss_risk = {
             required: true
         },
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>negative feelings</b> you have?</span>`,
+            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>negative feelings</b> you have? Use the slider to rate your feelings.</span>`,
             name: "loss_risk_neg",
             ticks: ["0 no negative feelings", "100 extremely strong negative feelings"],
             min: 0,
@@ -674,7 +675,7 @@ var emo_gain_delay = {
     preamble: `<span class="emo-text">Imagine the following situation. You will <b>receive £100 for certain in six months</b>.</span>`,
     questions: [
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>positive feelings</b> you have?</span>`,
+            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>positive feelings</b> you have? Use the slider to rate your feelings.</span>`,
             name: "gain_delay_pos",
             ticks: ["0 no positive feelings", "100 extremely strong positive feelings"],
             min: 0,
@@ -684,7 +685,7 @@ var emo_gain_delay = {
             required: true
         },
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>negative feelings</b> you have?</span>`,
+            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>negative feelings</b> you have? Use the slider to rate your feelings.</span>`,
             name: "gain_delay_neg",
             ticks: ["0 no negative feelings", "100 extremely strong negative feelings"],
             min: 0,
@@ -705,7 +706,7 @@ var emo_loss_delay = {
     preamble: `<span class="emo-text">Imagine the following situation. You will <b>receive £100 for certain in six months</b>.</span>`,
     questions: [
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>positive feelings</b> you have?</span>`,
+            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>positive feelings</b> you have? Use the slider to rate your feelings.</span>`,
             name: "gain_delay_pos",
             ticks: ["0 no positive feelings", "100 extremely strong positive feelings"],
             min: 0,
@@ -715,7 +716,7 @@ var emo_loss_delay = {
             required: true
         },
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>negative feelings</b> you have?</span>`,
+            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>negative feelings</b> you have? Use the slider to rate your feelings.</span>`,
             name: "gain_delay_neg",
             ticks: ["0 no negative feelings", "100 extremely strong negative feelings"],
             min: 0,
@@ -735,8 +736,27 @@ var emo_delay = {
     timeline: jsPsych.randomization.shuffle([emo_gain_delay, emo_loss_delay])
 };
 
+const orderedEmoScenarios = jsPsych.randomization.shuffle([emo_risk, emo_delay])
+    .flatMap(group => group.timeline);
+
 var emo_task = {
-    timeline: jsPsych.randomization.shuffle([emo_risk, emo_delay])
+    timeline: orderedEmoScenarios.flatMap((scenario, index) => {
+        const heading = `<h2>Scenario ${index + 1} of ${orderedEmoScenarios.length}</h2>`;
+
+        return [
+            {
+                type: jsPsychHtmlKeyboardResponse,
+                stimulus: heading,
+                choices: 'NO_KEYS',
+                trial_duration: 3000,
+                record_data: false
+            },
+            {
+                ...scenario,
+                preamble: heading + scenario.preamble
+            }
+        ];
+    })
 };
 
 
