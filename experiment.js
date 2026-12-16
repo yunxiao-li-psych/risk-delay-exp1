@@ -65,7 +65,7 @@ let riskyOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 
 let largerOnLeft; // For the attention check, a boolean value, whether the sooner option is on the left
 let selectedSide; // 'left' or 'right'; reset before each choice.
 let attentionCheckChoiceNumber; // The choice number of attention check
-let delay_levels = [3, 6, 12, 24, 48];
+const delay_levels = [3, 6, 12, 24, 48];
 let rand_delay_idx = 1; // Math.floor(Math.random() * 6) // Randomly select a delay for the emotional strength task
 
 let emo_rel_delay_stronger; // which domain do people have a stronger emotion in gain or loss
@@ -391,17 +391,32 @@ const bisec_one_pair_gain = {
     }
 };
 
+const delaySetVariables = delay_levels.map((delay, index) => ({ delay, setNumber: index + 1 }));
+
+const break_between_delay_sets = {
+    timeline: [{
+        type: jsPsychHtmlButtonResponse,
+        stimulus: function () {
+            const completedSets = jsPsych.evaluateTimelineVariable('setNumber');
+            return `<p style="max-width: min(640px, 90vw);">
+                You have completed ${completedSets} of ${delay_levels.length} sets. Take a short break if you’d like.
+                When you’re ready, start the next set and read both options before making your choice.
+            </p>`;
+        },
+        choices: ['Continue'],
+        button_layout: 'flex',
+        record_data: false
+    }],
+    conditional_function: function () {
+        return jsPsych.evaluateTimelineVariable('setNumber') < delay_levels.length;
+    }
+};
+
 // The block of eliciting indifferece pairs for gains
 var block_elicit_gain = {
     timeline: [instruction_gain, {
-        timeline: [bisec_one_pair_gain],
-        timeline_variables: [
-            { delay: 3 },
-            { delay: 6 },
-            { delay: 12 },
-            { delay: 24 },
-            { delay: 48 }
-        ]
+        timeline: [bisec_one_pair_gain, break_between_delay_sets],
+        timeline_variables: delaySetVariables
     }]
 };
 
@@ -561,14 +576,8 @@ const bisec_one_pair_loss = {
 // The block of eliciting indifferece pairs for losses
 var block_elicit_loss = {
     timeline: [instruction_loss, {
-        timeline: [bisec_one_pair_loss],
-        timeline_variables: [
-            { delay: 3 },
-            { delay: 6 },
-            { delay: 12 },
-            { delay: 24 },
-            { delay: 48 }
-        ]
+        timeline: [bisec_one_pair_loss, break_between_delay_sets],
+        timeline_variables: delaySetVariables
     }]
 };
 
