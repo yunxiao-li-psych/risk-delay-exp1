@@ -589,26 +589,27 @@ var instruction_emo = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
     <div style = "text-align: left; width: 864px">
-    <p>In this session, you will read several short scenarios involving risk or delay.
-    As you read each one, imagine yourself in that situation and pay attention to how you feel right now as you think about it.</p>
-    <p>For each scenario, you will use sliders to rate the strength of your <b>positive feelings</b> and <b>negative feelings</b> separately.
-    Each scale runs from <b>0 (none at all)</b> to <b>100 (extremely strong)</b>.</p>
-    <p>You may feel both kinds of feelings, just one, or neither. Give each rating based on what you feel.
-    If a type of feeling is absent, select 0 for that scale.</p>
-    <p> Click Continue when you are ready to begin.</p>
+    <p>Earlier, you chose between options involving receiving or losing money. In this part, you’ll see similar options one at a time.
+    For each one, imagine that it applies to you and pay attention to how you feel as you picture what’s described.</p>
+    <p>Use one slider to rate your <b>positive feelings</b> and the other to rate your <b>negative feelings</b>.
+    You may feel both, just one, or neither. Each scale goes from <b>0 (none at all)</b> to <b>100 (extremely strong)</b>.
+    If you don’t feel one kind of feeling, choose <b>0</b> on that scale.</p>
+    <p>Click <b>Continue</b> when you’re ready to begin.</p>
     </div>
     `,
     choices: ['Continue'],
     enable_button_after: 10000
 };
 
+const positiveFeelingsPrompt = `<span class="emo-text">As you imagine this, how strong are your <b>positive feelings</b>?</span>`;
+const negativeFeelingsPrompt = `<span class="emo-text">As you imagine this, how strong are your <b>negative feelings</b>?</span>`;
 
 var emo_gain_risk = {
     type: jsPsychSurveySlider,
-    preamble: `<span class="emo-text">Imagine the following situation. There is a <b>50% chance you will receive £100 now</b> (otherwise nothing). You are about to find out the result.</span>`,
+    preamble: `<span class="emo-text">Imagine there’s a <b>50% chance you’ll receive £100 now</b> and a 50% chance you’ll receive nothing. You’re about to find out which will happen.</span>`,
     questions: [
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>positive feelings</b> you have? Use the slider to rate your feelings.</span>`,
+            prompt: positiveFeelingsPrompt,
             name: "gain_risk_pos",
             ticks: ["0 no positive feelings", "100 extremely strong positive feelings"],
             min: 0,
@@ -618,7 +619,7 @@ var emo_gain_risk = {
             required: true
         },
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>negative feelings</b> you have? Use the slider to rate your feelings.</span>`,
+            prompt: negativeFeelingsPrompt,
             name: "gain_risk_neg",
             ticks: ["0 no negative feelings", "100 extremely strong negative feelings"],
             min: 0,
@@ -636,10 +637,10 @@ var emo_gain_risk = {
 
 var emo_loss_risk = {
     type: jsPsychSurveySlider,
-    preamble: `<span class="emo-text">Imagine the following situation. There is a <b>50% chance you will lose £100 now</b> (otherwise nothing). You are about to find out the result.</span>`,
+    preamble: `<span class="emo-text">Imagine there’s a <b>50% chance you’ll lose £100 now</b> and a 50% chance you’ll lose nothing. You’re about to find out which will happen.</span>`,
     questions: [
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>positive feelings</b> you have? Use the slider to rate your feelings.</span>`,
+            prompt: positiveFeelingsPrompt,
             name: "loss_risk_pos",
             ticks: ["0 no positive feelings", "100 extremely strong positive feelings"],
             min: 0,
@@ -649,7 +650,7 @@ var emo_loss_risk = {
             required: true
         },
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>negative feelings</b> you have? Use the slider to rate your feelings.</span>`,
+            prompt: negativeFeelingsPrompt,
             name: "loss_risk_neg",
             ticks: ["0 no negative feelings", "100 extremely strong negative feelings"],
             min: 0,
@@ -672,10 +673,10 @@ var emo_risk = {
 
 var emo_gain_delay = {
     type: jsPsychSurveySlider,
-    preamble: `<span class="emo-text">Imagine the following situation. You will <b>receive £100 for certain in six months</b>.</span>`,
+    preamble: `<span class="emo-text">Imagine you’ll <b>receive £100 for certain in six months</b>.</span>`,
     questions: [
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>positive feelings</b> you have? Use the slider to rate your feelings.</span>`,
+            prompt: positiveFeelingsPrompt,
             name: "gain_delay_pos",
             ticks: ["0 no positive feelings", "100 extremely strong positive feelings"],
             min: 0,
@@ -685,7 +686,7 @@ var emo_gain_delay = {
             required: true
         },
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>negative feelings</b> you have? Use the slider to rate your feelings.</span>`,
+            prompt: negativeFeelingsPrompt,
             name: "gain_delay_neg",
             ticks: ["0 no negative feelings", "100 extremely strong negative feelings"],
             min: 0,
@@ -703,10 +704,10 @@ var emo_gain_delay = {
 
 var emo_loss_delay = {
     type: jsPsychSurveySlider,
-    preamble: `<span class="emo-text">Imagine the following situation. You will <b>receive £100 for certain in six months</b>.</span>`,
+    preamble: `<span class="emo-text">Imagine you’ll <b>lose £100 for certain in six months</b>.</span>`,
     questions: [
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>positive feelings</b> you have? Use the slider to rate your feelings.</span>`,
+            prompt: positiveFeelingsPrompt,
             name: "gain_delay_pos",
             ticks: ["0 no positive feelings", "100 extremely strong positive feelings"],
             min: 0,
@@ -716,7 +717,7 @@ var emo_loss_delay = {
             required: true
         },
         {
-            prompt: `<span class="emo-text">As you think about this situation right now, how strong are any <b>negative feelings</b> you have? Use the slider to rate your feelings.</span>`,
+            prompt: negativeFeelingsPrompt,
             name: "gain_delay_neg",
             ticks: ["0 no negative feelings", "100 extremely strong negative feelings"],
             min: 0,
@@ -774,5 +775,5 @@ const consented_study = {
     }
 };
 
-jsPsych.run([information_sheet, consented_study]);
-//jsPsych.run([instruction_emo, emo_task])
+//jsPsych.run([information_sheet, consented_study]);
+jsPsych.run([instruction_emo, emo_task])
