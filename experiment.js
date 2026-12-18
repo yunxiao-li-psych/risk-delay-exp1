@@ -6,18 +6,8 @@ let consentGiven = false;
 
 const jsPsych = initJsPsych({
     on_finish: function () {
-        if (pavloviaFailed) return;
-        if (!consentGiven) {
-            jsPsych.getDisplayElement().innerHTML =
-                '<p>Thank you for your time.</p><p>You may now close this window.</p>';
-            return;
-        }
-        if (localPreview) {
-            jsPsych.data.get().localSave('csv', `risk_delay_${participantId}_piloting.csv`);
-        }
         jsPsych.getDisplayElement().innerHTML =
-            '<p>Thank you for taking part. The experiment is complete.</p>'
-            + '<p>You may now close this window.</p>';
+            '<p>Thanks for trying the demo. You can close this tab.</p>';
     }
 });
 
@@ -793,18 +783,12 @@ const emotional_rating_section = {
     ]
 };
 
-// Whole task
-let timeline = [demographics, choice_practice, elicitation_process, emotional_rating_section];
 
-// Ask for consent before opening a Pavlovia session. Declining skips the whole
-// study and reaches the thank-you page without uploading or downloading data.
-const consented_study = {
-    // Keep finish last: it uploads the completed CSV and closes the session.
-    timeline: localPreview ? timeline : [pavlovia_init, ...timeline, pavlovia_finish],
-    conditional_function: function () {
-        return consentGiven;
-    }
+const demoIntro = {
+    type: jsPsychHtmlButtonResponse,
+    stimulus: '<h1>Experiment demo</h1><p>Your answers won’t be saved or sent to the research team.</p>',
+    choices: ['Start demo'],
+    record_data: false
 };
 
-jsPsych.run([information_sheet, consented_study]);
-//jsPsych.run([emotional_rating_section]);
+jsPsych.run([demoIntro, choice_practice, elicitation_process, emotional_rating_section]);
