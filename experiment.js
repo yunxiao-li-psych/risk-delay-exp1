@@ -591,9 +591,9 @@ var instruction_emo = {
     <div style = "text-align: left; width: 864px">
     <p>Earlier, you chose between options involving receiving or losing money. In this part, you’ll see similar options one at a time.
     For each one, imagine that it applies to you and pay attention to how you feel as you picture what’s described.</p>
-    <p>Use one slider to rate your <b>positive feelings</b> and the other to rate your <b>negative feelings</b>.
+    <p>Click each scale to choose a rating. Use one slider to rate your <b>positive feelings</b> and the other to rate your <b>negative feelings</b>.
     You may feel both, just one, or neither. Each scale goes from <b>0 (none at all)</b> to <b>100 (extremely strong)</b>.
-    If you don’t feel one kind of feeling, choose <b>0</b> on that scale.</p>
+    If you don’t feel one kind of feeling, choose <b>0</b> on that scale. Rate both feelings to continue.</p>
     <p>Click <b>Continue</b> when you’re ready to begin.</p>
     </div>
     `,
@@ -606,12 +606,12 @@ const negativeFeelingsPrompt = `<span class="emo-text">As you imagine this, how 
 
 var emo_gain_risk = {
     type: jsPsychSurveySlider,
-    preamble: `<span class="emo-text">Imagine there’s a <b>50% chance you’ll receive £100 now</b> and a 50% chance you’ll receive nothing. You’re about to find out which will happen.</span>`,
+    preamble: `<span class="emo-text">Imagine there’s a <b>50% chance you’ll receive £100 now</b> (otherwise nothing). You’re about to find out which will happen.</span>`,
     questions: [
         {
             prompt: positiveFeelingsPrompt,
             name: "gain_risk_pos",
-            ticks: ["0 no positive feelings", "100 extremely strong positive feelings"],
+            ticks: ["0 No positive feelings", "100 Extremely strong positive feelings"],
             min: 0,
             max: 100,
             step: 1,
@@ -621,7 +621,7 @@ var emo_gain_risk = {
         {
             prompt: negativeFeelingsPrompt,
             name: "gain_risk_neg",
-            ticks: ["0 no negative feelings", "100 extremely strong negative feelings"],
+            ticks: ["0 No negative feelings", "100 Extremely strong negative feelings"],
             min: 0,
             max: 100,
             step: 1,
@@ -637,7 +637,7 @@ var emo_gain_risk = {
 
 var emo_loss_risk = {
     type: jsPsychSurveySlider,
-    preamble: `<span class="emo-text">Imagine there’s a <b>50% chance you’ll lose £100 now</b> and a 50% chance you’ll lose nothing. You’re about to find out which will happen.</span>`,
+    preamble: `<span class="emo-text">Imagine there’s a <b>50% chance you’ll lose £100 now</b> (otherwise nothing). You’re about to find out which will happen.</span>`,
     questions: [
         {
             prompt: positiveFeelingsPrompt,
@@ -652,7 +652,7 @@ var emo_loss_risk = {
         {
             prompt: negativeFeelingsPrompt,
             name: "loss_risk_neg",
-            ticks: ["0 no negative feelings", "100 extremely strong negative feelings"],
+            ticks: ["0 No negative feelings", "100 Extremely strong negative feelings"],
             min: 0,
             max: 100,
             step: 1,
@@ -678,7 +678,7 @@ var emo_gain_delay = {
         {
             prompt: positiveFeelingsPrompt,
             name: "gain_delay_pos",
-            ticks: ["0 no positive feelings", "100 extremely strong positive feelings"],
+            ticks: ["0 No positive feelings", "100 Extremely strong positive feelings"],
             min: 0,
             max: 100,
             step: 1,
@@ -688,7 +688,7 @@ var emo_gain_delay = {
         {
             prompt: negativeFeelingsPrompt,
             name: "gain_delay_neg",
-            ticks: ["0 no negative feelings", "100 extremely strong negative feelings"],
+            ticks: ["0 No negative feelings", "100 Extremely strong negative feelings"],
             min: 0,
             max: 100,
             step: 1,
@@ -754,7 +754,9 @@ var emo_task = {
             },
             {
                 ...scenario,
-                preamble: heading + scenario.preamble
+                preamble: heading + scenario.preamble,
+                require_movement: true,
+                css_classes: ['emo-rating']
             }
         ];
     })

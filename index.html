@@ -27,6 +27,20 @@
             max-width: calc(100vw - 32px);
         }
 
+        /* The survey-slider plugin adds .clicked once a participant rates this scale. */
+        .emo-rating .jspsych-slider:not(.clicked)::-webkit-slider-thumb {
+            opacity: 0;
+        }
+
+        .emo-rating .jspsych-slider:not(.clicked)::-moz-range-thumb {
+            opacity: 0;
+        }
+
+        .emo-rating .jspsych-slider:focus-visible {
+            outline: 2px solid #333;
+            outline-offset: 3px;
+        }
+
         .demographic-questions {
             width: min(640px, 90vw);
             margin: 24px auto;
