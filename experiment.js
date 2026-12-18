@@ -221,7 +221,7 @@ const instruction_gain = {
         <p>For example, you might see these two options.</p>
         <ul>
             <li><b>With a 50% chance, receive £100 now.</b> This means you have a 50% chance of receiving £100 now and a 50% chance of receiving £0.</li>
-            <li><b>In 6 months, receive £100 for certain.</b> This means you would definitely receive £100 in 6 months.
+            <li><b>In 3 months, receive £100 for certain.</b> This means you would definitely receive £100 in 3 months.
         </ul>
         <p>You’ll make several sets of choices.
         Within a set, the computer may use your previous choice to adjust the next pair of options.
@@ -244,7 +244,7 @@ const fixation = {
     data: { task: 'fixation' }
 };
 
-// Both normal choices and attention checks use the same clickable layout.
+// Study choices, practice and attention checks use the same clickable layout.
 function renderChoiceOptions(leftOption, rightOption) {
     return `
         <p>Select the option that you prefer.</p>
@@ -259,20 +259,8 @@ function renderChoiceOptions(leftOption, rightOption) {
     `;
 }
 
-const choice_gain = {
+const choiceInterface = {
     type: jsPsychHtmlButtonResponse,
-    stimulus: function () {
-        delay_months = jsPsych.evaluateTimelineVariable('delay');
-        probability = (lowerBound + upperBound) / 2;
-
-        const riskyOption = `With a ${Math.ceil(probability * 100)}% chance, receive £${amount} now`;
-        const delayedOption = `In ${delay_months} months, receive £${amount} for certain`;
-
-        return renderChoiceOptions(
-            riskyOnLeft ? riskyOption : delayedOption,
-            riskyOnLeft ? delayedOption : riskyOption
-        );
-    },
     choices: ['Continue'],
     button_layout: 'grid',
     button_html: function (label) {
@@ -297,6 +285,51 @@ const choice_gain = {
                 submit.disabled = false;
             });
         });
+    }
+};
+
+const choice_practice = {
+    timeline: [
+        {
+            type: jsPsychHtmlButtonResponse,
+            stimulus: `
+            <div style="text-align: left; width: 864px">
+                <h2>Practice</h2>
+                <p>In this experiment, you’ll see two options at a time. Click the option you prefer. Your selection will be highlighted. You can change it before clicking Continue to confirm.</p>
+                <p>Click Practice to try the choice screen. You can pick either option in the practice trial.</p>
+            </div>
+            `,
+            choices: ['Practice'],
+            enable_button_after: 4000,
+            record_data: false
+        },
+        {
+            ...choiceInterface,
+            stimulus: renderChoiceOptions('This is option 1', 'This is option 2'),
+            record_data: false
+        },
+        {
+            type: jsPsychHtmlButtonResponse,
+            stimulus: '<p>You’ve completed the practice. Click Continue to start the experiment.</p>',
+            choices: ['Continue'],
+            record_data: false
+        }
+    ]
+};
+
+const choice_gain = {
+    ...choiceInterface,
+    stimulus: function () {
+        delay_months = jsPsych.evaluateTimelineVariable('delay');
+        probability = (lowerBound + upperBound) / 2;
+
+        const riskyOption = `With a ${Math.ceil(probability * 100)}% chance, receive £${amount} now`;
+        const delayedOption = `In ${delay_months} months, receive £${amount} for certain`;
+
+        return renderChoiceOptions(
+            riskyOnLeft ? riskyOption : delayedOption,
+            riskyOnLeft ? delayedOption : riskyOption
+        );
     },
     on_finish: function (data) {
         // data.response is the Continue button index (0); selectedSide identifies the option.
@@ -429,7 +462,7 @@ const instruction_loss = {
             <p>For example, you might see these two options.</p>
             <ul>
                 <li><b>With a 50% chance, lose £100 now.</b> This means you have a 50% chance of losing £100 now and a 50% chance of losing £0.</li>
-                <li><b>In 6 months, lose £100 for certain.</b> This means you would definitely lose £100 in 6 months.</li>
+                <li><b>In 3 months, lose £100 for certain.</b> This means you would definitely lose £100 in 3 months.</li>
             </ul>
             <p>You’ll make several sets of choices.
             Within a set, the computer may use your previous choice to adjust the next pair of options.
@@ -443,7 +476,7 @@ const instruction_loss = {
 };
 
 const choice_loss = {
-    type: jsPsychHtmlButtonResponse,
+    ...choiceInterface,
     stimulus: function () {
         delay_months = jsPsych.evaluateTimelineVariable('delay');
         probability = (lowerBound + upperBound) / 2;
@@ -455,31 +488,6 @@ const choice_loss = {
             riskyOnLeft ? riskyOption : delayedOption,
             riskyOnLeft ? delayedOption : riskyOption
         );
-    },
-    choices: ['Continue'],
-    button_layout: 'grid',
-    button_html: function (label) {
-        return `<button type="button" id="choice-submit" class="jspsych-btn" disabled>${label}</button>`;
-    },
-    on_load: function () {
-        selectedSide = null;
-        const display = jsPsych.getDisplayElement();
-        const options = display.querySelectorAll('.choice-option');
-        const submit = display.querySelector('#choice-submit');
-        display.querySelector('#jspsych-html-button-response-btngroup').classList.add('choice-actions');
-
-        options.forEach(function (option) {
-            option.addEventListener('click', function () {
-                selectedSide = option.dataset.side;
-                // Highlight only the current selection; allow changing it before submission.
-                options.forEach(function (otherOption) {
-                    const selected = otherOption === option;
-                    otherOption.classList.toggle('selected', selected);
-                    otherOption.setAttribute('aria-pressed', String(selected));
-                });
-                submit.disabled = false;
-            });
-        });
     },
     on_finish: function (data) {
         // data.response is the Continue button index (0); selectedSide identifies the option.
@@ -786,7 +794,7 @@ const emotional_rating_section = {
 };
 
 // Whole task
-let timeline = [demographics, elicitation_process, emotional_rating_section];
+let timeline = [demographics, choice_practice, elicitation_process, emotional_rating_section];
 
 // Ask for consent before opening a Pavlovia session. Declining skips the whole
 // study and reaches the thank-you page without uploading or downloading data.
