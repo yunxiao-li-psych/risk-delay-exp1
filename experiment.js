@@ -581,9 +581,24 @@ var block_elicit_loss = {
     }]
 };
 
-var elicitation_process = {
-    timeline: jsPsych.randomization.shuffle([block_elicit_gain, block_elicit_loss]) // randomise the order of gain and loss
+function sectionTransition(heading) {
+    return {
+        type: jsPsychHtmlKeyboardResponse,
+        stimulus: `<h1>${heading}</h1>`,
+        choices: 'NO_KEYS',
+        trial_duration: 3000,
+        record_data: false
+    };
 }
+
+const choiceSections = jsPsych.randomization.shuffle([
+    { heading: 'Choices About Receiving Money', block: block_elicit_gain },
+    { heading: 'Choices About Losing Money', block: block_elicit_loss }
+]);
+
+var elicitation_process = {
+    timeline: choiceSections.flatMap(({ heading, block }) => [sectionTransition(heading), block])
+};
 
 var instruction_emo = {
     type: jsPsychHtmlButtonResponse,
@@ -749,7 +764,7 @@ var emo_task = {
                 type: jsPsychHtmlKeyboardResponse,
                 stimulus: heading,
                 choices: 'NO_KEYS',
-                trial_duration: 3000,
+                trial_duration: 2000,
                 record_data: false
             },
             {
@@ -762,10 +777,16 @@ var emo_task = {
     })
 };
 
+const emotional_rating_section = {
+    timeline: [
+        sectionTransition('Emotional Ratings'),
+        instruction_emo,
+        emo_task
+    ]
+};
 
 // Whole task
-let timeline = [demographics, elicitation_process,
-    instruction_emo, emo_task];
+let timeline = [demographics, elicitation_process, emotional_rating_section];
 
 // Ask for consent before opening a Pavlovia session. Declining skips the whole
 // study and reaches the thank-you page without uploading or downloading data.
@@ -777,5 +798,5 @@ const consented_study = {
     }
 };
 
-//jsPsych.run([information_sheet, consented_study]);
-jsPsych.run([instruction_emo, emo_task])
+jsPsych.run([information_sheet, consented_study]);
+//jsPsych.run([emotional_rating_section]);
