@@ -335,8 +335,8 @@ const attention_check_gain = {
     ...choice_gain,
     stimulus: function () {
         largerOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 1)[0];
-        const largerOption = `Receive £${amount * 2} for certain in 6 months`;
-        const smallerOption = `Receive £${amount} for certain in 6 months`;
+        const largerOption = `In 6 months, receive £${amount * 2} for certain`;
+        const smallerOption = `In 6 months, receive £${amount} for certain`;
         return renderChoiceOptions(
             largerOnLeft ? largerOption : smallerOption,
             largerOnLeft ? smallerOption : largerOption,
@@ -518,8 +518,8 @@ const attention_check_loss = {
     ...choice_loss,
     stimulus: function () {
         largerOnLeft = jsPsych.randomization.sampleWithoutReplacement([true, false], 1)[0];
-        const largerOption = `Lose £${amount * 2} for certain in 12 months`;
-        const smallerOption = `Lose £${amount} for certain in 12 months`;
+        const largerOption = `In 12 months, lose £${amount * 2} for certain`;
+        const smallerOption = `In 12 months, lose £${amount} for certain`;
         return renderChoiceOptions(
             largerOnLeft ? largerOption : smallerOption,
             largerOnLeft ? smallerOption : largerOption,
