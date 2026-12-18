@@ -68,8 +68,8 @@ let attentionCheckChoiceNumber; // The choice number of attention check
 const delay_levels = [3, 6, 12, 24, 48];
 let rand_delay_idx = 1; // Math.floor(Math.random() * 6) // Randomly select a delay for the emotional strength task
 
-let emo_rel_delay_stronger; // which domain do people have a stronger emotion in gain or loss
-let emo_rel_risk_stronger;
+// let emo_rel_delay_stronger; // which domain do people have a stronger emotion in gain or loss
+// let emo_rel_risk_stronger;
 
 // For elicitation
 let elicit_idx_gain = 0;
@@ -220,8 +220,8 @@ const instruction_gain = {
         and receiving £100 for certain after a delay of several months.</p>
         <p>For example, you might see these two options.</p>
         <ul>
-            <li><b>Receive £100 with a 50% chance now.</b> This means you have a 50% chance of receiving £100 now and a 50% chance of receiving £0.</li>
-            <li><b>Receive £100 for certain in 6 months.</b> This means you would definitely receive £100 in 6 months.
+            <li><b>With a 50% chance, receive £100 now.</b> This means you have a 50% chance of receiving £100 now and a 50% chance of receiving £0.</li>
+            <li><b>In 6 months, receive £100 for certain.</b> This means you would definitely receive £100 in 6 months.
         </ul>
         <p>You’ll make several sets of choices.
         Within a set, the computer may use your previous choice to adjust the next pair of options.
@@ -265,8 +265,8 @@ const choice_gain = {
         delay_months = jsPsych.evaluateTimelineVariable('delay');
         probability = (lowerBound + upperBound) / 2;
 
-        const riskyOption = `Receive £${amount} with ${Math.ceil(probability * 100)}% chance now`;
-        const delayedOption = `Receive £${amount} for certain in ${delay_months} months`;
+        const riskyOption = `With a ${Math.ceil(probability * 100)}% chance, receive £${amount} now`;
+        const delayedOption = `In ${delay_months} months, receive £${amount} for certain`;
 
         return renderChoiceOptions(
             riskyOnLeft ? riskyOption : delayedOption,
@@ -428,8 +428,8 @@ const instruction_loss = {
             and losing £100 for certain after a delay of several months.</p>
             <p>For example, you might see these two options.</p>
             <ul>
-                <li><b>Lose £100 with a 50% chance now.</b> This means you have a 50% chance of losing £100 now and a 50% chance of losing £0.</li>
-                <li><b>Lose £100 for certain in 6 months.</b> This means you would definitely lose £100 in 6 months.</li>
+                <li><b>With a 50% chance, lose £100 now.</b> This means you have a 50% chance of losing £100 now and a 50% chance of losing £0.</li>
+                <li><b>In 6 months, lose £100 for certain.</b> This means you would definitely lose £100 in 6 months.</li>
             </ul>
             <p>You’ll make several sets of choices.
             Within a set, the computer may use your previous choice to adjust the next pair of options.
@@ -448,8 +448,8 @@ const choice_loss = {
         delay_months = jsPsych.evaluateTimelineVariable('delay');
         probability = (lowerBound + upperBound) / 2;
 
-        const riskyOption = `Lose £${amount} with ${Math.ceil(probability * 100)}% chance now`;
-        const delayedOption = `Lose £${amount} for certain in ${delay_months} months`;
+        const riskyOption = `With a ${Math.ceil(probability * 100)}% chance, lose £${amount} now`;
+        const delayedOption = `In ${delay_months} months, lose £${amount} for certain`;
 
         return renderChoiceOptions(
             riskyOnLeft ? riskyOption : delayedOption,
@@ -775,3 +775,4 @@ const consented_study = {
 };
 
 jsPsych.run([information_sheet, consented_study]);
+//jsPsych.run([instruction_emo, emo_task])
